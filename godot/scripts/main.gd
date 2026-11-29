@@ -615,9 +615,9 @@ func _layout_hud(root: Control) -> void:
 		return
 	var screen_width := root.size.x
 	var compact := screen_width < 900.0
-	var button_width := clampf((screen_width - 56.0) / 4.0, 72.0, 112.0) if compact else 112.0
+	var button_width := clampf((screen_width - 44.0) / 4.0, 56.0, 112.0) if compact else 112.0
 	var button_height := 66.0 if compact else 82.0
-	var gap := 8.0
+	var gap := 6.0 if compact else 8.0
 	var left_one := root.get_node_or_null("Touch_left") as Button
 	var left_two := root.get_node_or_null("Touch_right") as Button
 	var right_one := root.get_node_or_null("Touch_brake") as Button
