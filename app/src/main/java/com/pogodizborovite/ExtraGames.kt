@@ -243,7 +243,7 @@ private fun scoreForBubble(n:Int)=n*10
 }
 
 @Composable private fun ChessMini(ink:Color,panel:Color,accent:Color,onScore:(Int)->Unit) {
-    val initial=listOf("♜","♞","♝","♛","♚","♝","♞","♜")+List(8){"♟"}+List(32){""}+List(8){"♙"}+listOf("♖","♘","♗","♕","♔","♗","♘","♖"}
+    val initial=listOf("♜","♞","♝","♛","♚","♝","♞","♜")+List(8){"♟"}+List(32){""}+List(8){"♙"}+listOf("♖","♘","♗","♕","♔","♗","♘","♖")
     var board by remember { mutableStateOf(initial) }; var selected by remember { mutableIntStateOf(-1) }; var white by remember { mutableStateOf(true) }
     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)){
         Text("Échecs : sélectionne une pièce puis une case.",color=ink,textAlign=TextAlign.Center)
