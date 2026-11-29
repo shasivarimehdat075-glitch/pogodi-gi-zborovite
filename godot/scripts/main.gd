@@ -380,6 +380,10 @@ func _build_player() -> void:
 	visor_material.emission_energy_multiplier = 0.55
 	helmet_visor.material_override = visor_material
 	_add_box(rider, Vector3(0, 1.46, -0.23), Vector3(0.34, 0.055, 0.08), Color(0.025, 0.035, 0.05))
+	# Bright shoulder panels and reflective safety piping on the rider vest.
+	_add_box(rider, Vector3(-0.31, 1.29, -0.08), Vector3(0.10, 0.30, 0.30), Color(1.0, 0.72, 0.10))
+	_add_box(rider, Vector3(0.31, 1.29, -0.08), Vector3(0.10, 0.30, 0.30), Color(1.0, 0.72, 0.10))
+	_add_box(rider, Vector3(0, 0.99, -0.41), Vector3(0.46, 0.045, 0.055), Color(0.98, 0.86, 0.28))
 	var left_arm := _add_capsule(rider, Vector3(-0.39, 1.22, -0.42), 0.105, 0.72, Color(0.96, 0.24, 0.045))
 	left_arm.rotation_degrees = Vector3(0, 0, -48)
 	var right_arm := _add_capsule(rider, Vector3(0.39, 1.22, -0.42), 0.105, 0.72, Color(0.96, 0.24, 0.045))
