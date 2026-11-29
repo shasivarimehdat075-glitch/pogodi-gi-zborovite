@@ -18,6 +18,8 @@ var gate_nodes: Array[Node3D] = []
 var obstacle_data: Array[Dictionary] = []
 var buoy_nodes: Array[Node3D] = []
 var collisions := 0
+var clean_streak := 0
+var best_streak := 0
 var menu_open := true
 var difficulty_index := 1
 var menu_layer: Control
@@ -245,6 +247,7 @@ func _update_player(delta: float) -> void:
 				obstacle["cleared"] = true
 				if absf(cross_x - obstacle_pos.x) < 2.8:
 					collisions += 1
+					clean_streak = 0
 					speed *= 0.35
 					_show_message("BOUÉE HEURTÉE !\\nVitesse réduite !")
 
@@ -257,8 +260,13 @@ func _update_player(delta: float) -> void:
 			var gate_cross_x := lerpf(previous_position.x, rider.position.x, gate_ratio)
 			if absf(gate_cross_x - gate.position.x) <= 10.5:
 				gates_passed += 1
+				clean_streak += 1
+				best_streak = maxi(best_streak, clean_streak)
+				if clean_streak >= 3:
+					_show_message("SÉRIE PROPRE : x%d !" % clean_streak, 1.2)
 			else:
 				gates_missed += 1
+				clean_streak = 0
 				_show_message("PORTE MANQUÉE !\\nReviens au centre !")
 			if gates_passed + gates_missed >= GATE_COUNT:
 				finished = true
@@ -270,9 +278,10 @@ func _update_player(delta: float) -> void:
 				var record_text := "NOUVEAU RECORD !" if new_record else "Record : %.1f s" % best_time
 				var base_score := maxi(0, gates_passed * 100 - gates_missed * 40 - collisions * 15)
 				var difficulty_multiplier := [0.8, 1.0, 1.25][difficulty_index]
-				var score := int(round(float(base_score) * difficulty_multiplier))
+				var streak_bonus := best_streak * 25
+				var score := int(round(float(base_score + streak_bonus) * difficulty_multiplier))
 				var difficulty_names := ["FACILE", "NORMAL", "DIFFICILE"]
-				_show_message("COURSE TERMINÉE !\\n\\nDIFFICULTÉ : %s\\nTEMPS : %.1f s\\nPORTES : %d / %d\\nMANQUÉES : %d   COLLISIONS : %d\\nSCORE : %d POINTS\\n\\n%s\\nAppuie sur RESTART." % [difficulty_names[difficulty_index], race_time, gates_passed, GATE_COUNT, gates_missed, collisions, score, record_text], 99999.0)
+				_show_message("COURSE TERMINÉE !\\n\\nDIFFICULTÉ : %s\\nTEMPS : %.1f s\\nPORTES : %d / %d\\nMANQUÉES : %d   COLLISIONS : %d\\nSCORE : %d POINTS\\nMEILLEURE SÉRIE : %d\\nBONUS SÉRIE : %d\\n\\n%s\\nAppuie sur RESTART." % [difficulty_names[difficulty_index], race_time, gates_passed, GATE_COUNT, gates_missed, collisions, score, best_streak, streak_bonus, record_text], 99999.0)
 
 
 func _update_buoys() -> void:
@@ -492,7 +501,7 @@ func _set_control(action: String, value: bool) -> void:
 
 func _update_hud() -> void:
 	if is_instance_valid(hud_label):
-		hud_label.text = "SPEED  %03d km/h     GATES  %02d / %02d     MISSED  %02d     HITS  %02d" % [int(speed * 4.2), gates_passed, GATE_COUNT, gates_missed, collisions]
+		hud_label.text = "SPEED  %03d km/h     GATES  %02d / %02d     MISSED  %02d     HITS  %02d     STREAK  x%02d" % [int(speed * 4.2), gates_passed, GATE_COUNT, gates_missed, collisions, clean_streak]
 	if is_instance_valid(time_label):
 		time_label.text = "TIME  %05.1f s" % race_time
 	if is_instance_valid(best_time_label):
@@ -532,6 +541,8 @@ func _restart_race() -> void:
 	gates_passed = 0
 	gates_missed = 0
 	collisions = 0
+	clean_streak = 0
+	best_streak = 0
 	for obstacle in obstacle_data:
 		obstacle["cleared"] = false
 	rider.position = Vector3(0, 0.3, 8)
