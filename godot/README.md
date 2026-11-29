@@ -30,3 +30,12 @@ The renderer is set to Compatibility for broader mobile-device support. The proj
 No APK is included yet. The GitHub validation workflow checks project import and script parsing; it does not run the game or produce an Android package.
 
 This remains a prototype and still needs device testing, collision/physics refinement, sound, final assets and release signing before publication.
+
+## Android app metadata
+
+- Display name: SM GAMES 3D WORLD
+- Prototype version: 0.1.0
+- Orientation: landscape
+- Renderer: Godot Compatibility (mobile)
+
+An Android export preset and export-template setup are still required before an APK can be generated. Do not use the legacy Android workflows in the repository for this Godot project; they build the separate original app.
