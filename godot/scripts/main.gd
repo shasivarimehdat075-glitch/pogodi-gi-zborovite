@@ -21,6 +21,7 @@ var menu_layer: Control
 var difficulty_button: Button
 var hud_label: Label
 var time_label: Label
+var best_time_label: Label
 var message_label: Label
 var left_down := false
 var right_down := false
@@ -39,6 +40,7 @@ const GATE_COUNT := 10
 const GATE_SPACING := 38.0
 
 func _ready() -> void:
+	_load_best_time()
 	_build_world()
 	_build_player()
 	_build_camera()
@@ -233,7 +235,12 @@ func _update_player(delta: float) -> void:
 			if gates_passed + gates_missed >= GATE_COUNT:
 				finished = true
 				speed = 0.0
-				_show_message("ARRIVÉE !\nPortes réussies : %d / %d\nManquées : %d\nAppuie sur RESTART." % [gates_passed, GATE_COUNT, gates_missed])
+				var new_record := best_time <= 0.0 or race_time < best_time
+				if new_record:
+					best_time = race_time
+					_save_best_time()
+				var record_text := "\nNOUVEAU RECORD !" if new_record else "\nRecord : %.1f s" % best_time
+				_show_message("ARRIVÉE !\nPortes réussies : %d / %d\nManquées : %d%s\nAppuie sur RESTART." % [gates_passed, GATE_COUNT, gates_missed, record_text])
 
 	if started and not finished and message_label.visible:
 		message_label.visible = false
@@ -277,7 +284,7 @@ func _build_hud() -> void:
 	root.add_child(progress_label)
 
 	progress_bar = ProgressBar.new()
-	progress_bar.position = Vector2(30, 151)
+	progress_bar.position = Vector2(30, 175)
 	progress_bar.size = Vector2(360, 18)
 	progress_bar.min_value = 0.0
 	progress_bar.max_value = GATE_COUNT
@@ -441,10 +448,24 @@ func _update_hud() -> void:
 		hud_label.text = "SPEED  %03d km/h     GATES  %02d / %02d     MISSED  %02d     HITS  %02d" % [int(speed * 4.2), gates_passed, GATE_COUNT, gates_missed, collisions]
 	if is_instance_valid(time_label):
 		time_label.text = "TIME  %05.1f s" % race_time
+	if is_instance_valid(best_time_label):
+		best_time_label.text = "BEST  --" if best_time <= 0.0 else "BEST  %05.1f s" % best_time
 	if is_instance_valid(progress_bar):
 		progress_bar.value = gates_passed + gates_missed
 	if is_instance_valid(progress_label):
 		progress_label.text = "PROGRESSION  %02d / %02d PORTES" % [gates_passed + gates_missed, GATE_COUNT]
+
+func _load_best_time() -> void:
+	var config := ConfigFile.new()
+	if config.load("user://jet_ski_records.cfg") == OK:
+		best_time = float(config.get_value("records", "best_time", 0.0))
+
+func _save_best_time() -> void:
+	var config := ConfigFile.new()
+	config.set_value("records", "best_time", best_time)
+	var error := config.save("user://jet_ski_records.cfg")
+	if error != OK:
+		push_warning("Impossible d'enregistrer le meilleur temps.")
 
 func _restart_race() -> void:
 	speed = 0.0
