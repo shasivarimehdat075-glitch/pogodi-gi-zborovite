@@ -572,6 +572,12 @@ func _toggle_pause() -> void:
 	if not started or finished or menu_open:
 		return
 	race_paused = not race_paused
+	if race_paused:
+		# Release touch controls when pausing so acceleration cannot remain stuck.
+		left_down = false
+		right_down = false
+		throttle_down = false
+		brake_down = false
 	if is_instance_valid(pause_button):
 		pause_button.text = "REPRENDRE" if race_paused else "PAUSE"
 	_show_message("PAUSE" if race_paused else "REPRISE !")
