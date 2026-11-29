@@ -619,7 +619,9 @@ func _update_hud() -> void:
 	if is_instance_valid(progress_bar):
 		progress_bar.value = gates_passed + gates_missed
 	if is_instance_valid(progress_label):
-		progress_label.text = "PROGRESSION  %02d / %02d PORTES" % [gates_passed + gates_missed, GATE_COUNT]
+		var medal_names := ["AUCUNE", "BRONZE", "ARGENT", "OR"]
+		var medal_name := medal_names[clampi(best_medal, 0, 3)]
+		progress_label.text = "COURSE  %02d/%02d   RECORD  %d PTS   MÉDAILLE  %s" % [gates_passed + gates_missed, GATE_COUNT, best_score, medal_name]
 
 func _load_best_time() -> void:
 	best_time = 0.0
