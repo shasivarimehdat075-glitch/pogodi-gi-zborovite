@@ -17,6 +17,10 @@ var gates_missed := 0
 var gate_nodes: Array[Node3D] = []
 var obstacle_data: Array[Dictionary] = []
 var buoy_nodes: Array[Node3D] = []
+var nitro_data: Array[Dictionary] = []
+var nitro_nodes: Array[Node3D] = []
+var nitro_time := 0.0
+var nitro_collected := 0
 var collisions := 0
 var clean_streak := 0
 var best_streak := 0
@@ -71,6 +75,8 @@ func _process(delta: float) -> void:
 	elif started:
 		race_time += delta
 		_update_player(delta)
+	if nitro_time > 0.0:
+		nitro_time = maxf(0.0, nitro_time - delta)
 	_update_buoys()
 	_update_camera(delta)
 	_update_hud()
@@ -119,6 +125,7 @@ func _build_world() -> void:
 		_add_island(48.0 + float(i % 4) * 6.0, z - 4.0, 1.1)
 	_add_race_gates()
 	_add_obstacles()
+	_add_nitro_pickups()
 
 func _add_island(x: float, z: float, scale: float) -> void:
 	var island := MeshInstance3D.new()
@@ -161,6 +168,18 @@ func _add_obstacles() -> void:
 		_add_cylinder(buoy, Vector3(0, 1.55, 0), 0.16, 1.5, Color(1.0, 0.88, 0.3))
 		buoy_nodes.append(buoy)
 		obstacle_data.append({"position": Vector3(x, 0.0, z), "cleared": false})
+
+func _add_nitro_pickups() -> void:
+	for i in range(3):
+		var x := [-8.0, 9.0, -4.0][i]
+		var z := -58.0 - float(i) * 105.0
+		var pickup := Node3D.new()
+		pickup.position = Vector3(x, 1.5, z)
+		add_child(pickup)
+		_add_sphere(pickup, Vector3.ZERO, 0.85, Color(0.0, 0.95, 1.0))
+		_add_sphere(pickup, Vector3(0, 0, 0), 0.38, Color(0.92, 1.0, 1.0))
+		nitro_nodes.append(pickup)
+		nitro_data.append({"position": pickup.position, "collected": false})
 
 func _build_player() -> void:
 	rider = Node3D.new()
@@ -225,7 +244,8 @@ func _update_player(delta: float) -> void:
 	var braking := Input.is_action_pressed("ui_down") or brake_down
 	var difficulty_speed := [0.78, 1.0, 1.22][difficulty_index]
 	if accelerating:
-		speed = move_toward(speed, MAX_SPEED * difficulty_speed, ACCEL * delta * difficulty_speed)
+		var nitro_multiplier := 1.25 if nitro_time > 0.0 else 1.0
+		speed = move_toward(speed, MAX_SPEED * difficulty_speed * nitro_multiplier, ACCEL * delta * difficulty_speed * nitro_multiplier)
 	elif braking:
 		speed = move_toward(speed, 0.0, ACCEL * 1.5 * delta)
 	else:
@@ -255,6 +275,23 @@ func _update_player(delta: float) -> void:
 					speed *= 0.35
 					_show_message("BOUÉE HEURTÉE !\\nVitesse réduite !")
 
+	for pickup in nitro_data:
+		if not pickup["collected"]:
+			var pickup_pos: Vector3 = pickup["position"]
+			var crossed_pickup := previous_position.z >= pickup_pos.z and rider.position.z <= pickup_pos.z
+			if crossed_pickup:
+				var pickup_travel_z := previous_position.z - rider.position.z
+				var pickup_ratio := 0.0 if pickup_travel_z <= 0.001 else (previous_position.z - pickup_pos.z) / pickup_travel_z
+				var pickup_x := lerpf(previous_position.x, rider.position.x, pickup_ratio)
+				if absf(pickup_x - pickup_pos.x) <= 2.8:
+					pickup["collected"] = true
+					nitro_collected += 1
+					nitro_time = 3.0
+					_show_message("NITRO ! ACCÉLÉRATION x1,25", 1.5)
+					var pickup_index := nitro_data.find(pickup)
+					if pickup_index >= 0:
+						nitro_nodes[pickup_index].visible = false
+
 	for gate in gate_nodes:
 		var crossed_gate := previous_position.z >= gate.position.z and rider.position.z <= gate.position.z
 		if gate.visible and crossed_gate:
@@ -283,9 +320,10 @@ func _update_player(delta: float) -> void:
 				var base_score := maxi(0, gates_passed * 100 - gates_missed * 40 - collisions * 15)
 				var difficulty_multiplier := [0.8, 1.0, 1.25][difficulty_index]
 				var streak_bonus := best_streak * 25
-				var score := int(round(float(base_score + streak_bonus) * difficulty_multiplier))
+				var nitro_bonus := nitro_collected * 30
+				var score := int(round(float(base_score + streak_bonus + nitro_bonus) * difficulty_multiplier))
 				var difficulty_names := ["FACILE", "NORMAL", "DIFFICILE"]
-				_show_message("COURSE TERMINÉE !\\n\\nDIFFICULTÉ : %s\\nTEMPS : %.1f s\\nPORTES : %d / %d\\nMANQUÉES : %d   COLLISIONS : %d\\nSCORE : %d POINTS\\nMEILLEURE SÉRIE : %d\\nBONUS SÉRIE : %d\\n\\n%s\\nAppuie sur RESTART." % [difficulty_names[difficulty_index], race_time, gates_passed, GATE_COUNT, gates_missed, collisions, score, best_streak, streak_bonus, record_text], 99999.0)
+				_show_message("COURSE TERMINÉE !\\n\\nDIFFICULTÉ : %s\\nTEMPS : %.1f s\\nPORTES : %d / %d\\nMANQUÉES : %d   COLLISIONS : %d\\nSCORE : %d POINTS\\nMEILLEURE SÉRIE : %d\\nBONUS SÉRIE : %d\\nNITROS : %d (+%d pts)\\n\\n%s\\nAppuie sur RESTART." % [difficulty_names[difficulty_index], race_time, gates_passed, GATE_COUNT, gates_missed, collisions, score, best_streak, streak_bonus, nitro_collected, nitro_bonus, record_text], 99999.0)
 
 
 func _update_buoys() -> void:
@@ -512,7 +550,7 @@ func _set_control(action: String, value: bool) -> void:
 
 func _update_hud() -> void:
 	if is_instance_valid(hud_label):
-		hud_label.text = "SPEED  %03d km/h     GATES  %02d / %02d     MISSED  %02d     HITS  %02d     STREAK  x%02d" % [int(speed * 4.2), gates_passed, GATE_COUNT, gates_missed, collisions, clean_streak]
+		hud_label.text = "SPEED  %03d km/h     GATES  %02d / %02d     MISSED  %02d     HITS  %02d     STREAK  x%02d     NITRO  %d" % [int(speed * 4.2), gates_passed, GATE_COUNT, gates_missed, collisions, clean_streak, nitro_collected]
 	if is_instance_valid(time_label):
 		time_label.text = "TIME  %05.1f s" % race_time
 	if is_instance_valid(best_time_label):
@@ -558,6 +596,12 @@ func _restart_race() -> void:
 	collisions = 0
 	clean_streak = 0
 	best_streak = 0
+	nitro_time = 0.0
+	nitro_collected = 0
+	for pickup in nitro_data:
+		pickup["collected"] = false
+	for pickup_node in nitro_nodes:
+		pickup_node.visible = true
 	for obstacle in obstacle_data:
 		obstacle["cleared"] = false
 	rider.position = Vector3(0, 0.3, 8)
