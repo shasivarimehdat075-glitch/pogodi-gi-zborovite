@@ -328,7 +328,10 @@ func _update_player(delta: float) -> void:
 				var nitro_bonus := nitro_collected * 30
 				var score := int(round(float(base_score + streak_bonus + nitro_bonus) * difficulty_multiplier))
 				var difficulty_names := ["FACILE", "NORMAL", "DIFFICILE"]
-				_show_message("COURSE TERMINÉE !\\n\\nDIFFICULTÉ : %s\\nTEMPS : %.1f s\\nPORTES : %d / %d\\nMANQUÉES : %d   COLLISIONS : %d\\nSCORE : %d POINTS\\nMEILLEURE SÉRIE : %d\\nBONUS SÉRIE : %d\\nNITROS : %d (+%d pts)\\n\\n%s\\nAppuie sur RESTART." % [difficulty_names[difficulty_index], race_time, gates_passed, GATE_COUNT, gates_missed, collisions, score, best_streak, streak_bonus, nitro_collected, nitro_bonus, record_text], 99999.0)
+				var medal_text := "★★★  OR !"
+				if gates_missed > 0 or collisions > 0:
+					medal_text = "★★  ARGENT" if gates_missed <= 1 and collisions <= 1 else "★  BRONZE"
+				_show_message("COURSE TERMINÉE !\\n%s\\n\\nDIFFICULTÉ : %s\\nTEMPS : %.1f s\\nPORTES : %d / %d\\nMANQUÉES : %d   COLLISIONS : %d\\nSCORE : %d POINTS\\nMEILLEURE SÉRIE : %d\\nBONUS SÉRIE : %d\\nNITROS : %d (+%d pts)\\n\\n%s\\nAppuie sur RESTART." % [medal_text, difficulty_names[difficulty_index], race_time, gates_passed, GATE_COUNT, gates_missed, collisions, score, best_streak, streak_bonus, nitro_collected, nitro_bonus, record_text], 99999.0)
 
 
 func _update_buoys() -> void:
