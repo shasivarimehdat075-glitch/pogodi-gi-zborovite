@@ -566,7 +566,7 @@ func _update_player(delta: float) -> void:
 				if medal_rank > best_medal:
 					best_medal = medal_rank
 					_save_best_medal()
-				_show_message("COURSE TERMINÉE !\\n%s\\n\\nDIFFICULTÉ : %s\\nTEMPS : %.1f s\\nPORTES : %d / %d\\nMANQUÉES : %d   COLLISIONS : %d\\nSCORE : %d POINTS\\nMEILLEURE SÉRIE : %d\\nBONUS SÉRIE : %d\\nNITROS : %d (+%d pts)\\n%s\\n%s\\n%s\\nAppuie sur RESTART." % [medal_text, difficulty_names[difficulty_index], race_time, gates_passed, GATE_COUNT, gates_missed, collisions, score, best_streak, streak_bonus, nitro_collected, nitro_bonus, record_text, score_record_text, stats_record_text], 99999.0)
+				_show_message("COURSE TERMINÉE !\\n%s\\n\\nDIFFICULTÉ : %s\\nTEMPS : %.1f s\\nPORTES : %d / %d\\nMANQUÉES : %d   COLLISIONS : %d\\nSCORE : %d POINTS\\nMEILLEURE SÉRIE : %d\\nBONUS SÉRIE : %d\\nNITROS : %d (+%d pts)\\n%s\\n%s\\n%s\\nAppuie sur RECOMMENCER." % [medal_text, difficulty_names[difficulty_index], race_time, gates_passed, GATE_COUNT, gates_missed, collisions, score, best_streak, streak_bonus, nitro_collected, nitro_bonus, record_text, score_record_text, stats_record_text], 99999.0)
 
 
 func _update_buoys() -> void:
@@ -735,7 +735,7 @@ func _build_hud() -> void:
 	pause_button.pressed.connect(_toggle_pause)
 	root.add_child(pause_button)
 	var restart_button := Button.new()
-	restart_button.text = "RESTART"
+	restart_button.text = "RECOMMENCER"
 	restart_button.anchor_left = 1.0
 	restart_button.anchor_right = 1.0
 	restart_button.offset_left = -142
@@ -796,7 +796,7 @@ func _build_start_menu(root: Control) -> void:
 	column.add_child(difficulty_button)
 	_update_difficulty_label()
 	var start_button := Button.new()
-	start_button.text = "START RACE"
+	start_button.text = "COMMENCER LA COURSE"
 	start_button.custom_minimum_size = Vector2(300, 64)
 	start_button.add_theme_font_size_override("font_size", 23)
 	_style_hud_button(start_button, Color(0.12, 0.92, 0.72))
