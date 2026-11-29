@@ -27,5 +27,11 @@ jobs:
           ./Godot_v4.3-stable_linux.x86_64 --headless --editor --path godot --quit
 
       - name: Run the main scene headlessly
+        shell: bash
         run: |
-          ./Godot_v4.3-stable_linux.x86_64 --headless --path godot --quit-after 5
+          set -o pipefail
+          ./Godot_v4.3-stable_linux.x86_64 --headless --path godot --quit-after 10 2>&1 | tee godot-smoke-test.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:" godot-smoke-test.log; then
+            echo "Godot reported an error while running the main scene."
+            exit 1
+          fi
