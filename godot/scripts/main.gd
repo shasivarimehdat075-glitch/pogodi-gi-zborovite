@@ -268,7 +268,7 @@ func _build_player() -> void:
 	hull_mesh.radius = 1.0
 	hull_mesh.height = 1.0
 	hull.mesh = hull_mesh
-	hull.scale = Vector3(0.88, 0.34, 2.35)
+	hull.scale = Vector3(0.72, 0.27, 2.65)
 	hull.position = Vector3(0, 0.18, 0.0)
 	var hull_mat := StandardMaterial3D.new()
 	hull_mat.albedo_color = Color(0.94, 0.035, 0.12)
@@ -282,25 +282,44 @@ func _build_player() -> void:
 	bow_mesh.radius = 0.72
 	bow_mesh.height = 0.65
 	bow.mesh = bow_mesh
-	bow.scale = Vector3(0.72, 0.55, 1.25)
-	bow.position = Vector3(0, 0.23, -1.35)
+	bow.scale = Vector3(0.56, 0.42, 1.42)
+	bow.position = Vector3(0, 0.23, -1.55)
 	bow.material_override = hull_mat
 	rider.add_child(bow)
 
-	_add_box(rider, Vector3(0, 0.48, 0.12), Vector3(1.05, 0.12, 1.55), Color(0.035, 0.055, 0.09))
-	_add_box(rider, Vector3(0, 0.57, 0.18), Vector3(0.78, 0.10, 1.18), Color(0.16, 0.19, 0.24))
-	_add_cylinder(rider, Vector3(0, 0.82, -0.58), 0.075, 0.9, Color(0.75, 0.82, 0.9))
-	_add_box(rider, Vector3(0, 1.25, -0.58), Vector3(1.05, 0.10, 0.12), Color(0.08, 0.09, 0.12))
+	# Black lower hull, molded footwells and metallic side trim.
+	_add_box(rider, Vector3(0, 0.02, 0.12), Vector3(1.12, 0.16, 3.25), Color(0.018, 0.028, 0.045))
+	_add_box(rider, Vector3(-0.43, 0.34, 0.72), Vector3(0.22, 0.08, 0.92), Color(0.10, 0.13, 0.17))
+	_add_box(rider, Vector3(0.43, 0.34, 0.72), Vector3(0.22, 0.08, 0.92), Color(0.10, 0.13, 0.17))
+	_add_box(rider, Vector3(-0.715, 0.18, 0.0), Vector3(0.045, 0.07, 2.45), Color(0.92, 0.78, 0.28))
+	_add_box(rider, Vector3(0.715, 0.18, 0.0), Vector3(0.045, 0.07, 2.45), Color(0.92, 0.78, 0.28))
+	_add_box(rider, Vector3(0, 0.48, 0.22), Vector3(0.92, 0.12, 1.45), Color(0.025, 0.035, 0.055))
+	_add_box(rider, Vector3(0, 0.57, 0.18), Vector3(0.72, 0.10, 1.08), Color(0.16, 0.19, 0.24))
+	_add_cylinder(rider, Vector3(0, 0.82, -0.72), 0.065, 0.82, Color(0.72, 0.78, 0.84))
+	_add_box(rider, Vector3(0, 1.22, -0.72), Vector3(1.0, 0.09, 0.11), Color(0.08, 0.09, 0.12))
+	_add_cylinder(rider, Vector3(-0.48, 1.22, -0.72), 0.075, 0.22, Color(0.08, 0.09, 0.12))
+	_add_cylinder(rider, Vector3(0.48, 1.22, -0.72), 0.075, 0.22, Color(0.08, 0.09, 0.12))
 
-	# Seated rider with visible life jacket, arms and helmet.
-	_add_sphere(rider, Vector3(0, 1.02, 0.05), 0.48, Color(0.06, 0.18, 0.32))
-	_add_sphere(rider, Vector3(0, 1.47, -0.18), 0.34, Color(0.96, 0.62, 0.28))
-	_add_sphere(rider, Vector3(0, 1.62, -0.18), 0.39, Color(0.025, 0.10, 0.25))
-	_add_sphere(rider, Vector3(0, 1.68, -0.25), 0.12, Color(0.22, 0.72, 0.95))
-	var left_arm := _add_cylinder(rider, Vector3(-0.38, 1.15, -0.35), 0.11, 0.72, Color(0.96, 0.62, 0.28))
-	left_arm.rotation_degrees.z = -48
-	var right_arm := _add_cylinder(rider, Vector3(0.38, 1.15, -0.35), 0.11, 0.72, Color(0.96, 0.62, 0.28))
-	right_arm.rotation_degrees.z = 48
+	# Seated rider: shaped torso, high-visibility flotation vest and protective helmet.
+	var torso := _add_capsule(rider, Vector3(0, 1.12, 0.0), 0.34, 0.92, Color(0.035, 0.13, 0.24))
+	torso.rotation_degrees.x = -13.0
+	var vest := _add_capsule(rider, Vector3(0, 1.12, -0.045), 0.355, 0.78, Color(0.96, 0.24, 0.045))
+	vest.rotation_degrees.x = -13.0
+	_add_box(rider, Vector3(0, 1.12, -0.39), Vector3(0.48, 0.12, 0.08), Color(1.0, 0.72, 0.12))
+	_add_sphere(rider, Vector3(0, 1.61, -0.24), 0.29, Color(0.68, 0.39, 0.22))
+	_add_sphere(rider, Vector3(0, 1.72, -0.27), 0.36, Color(0.018, 0.055, 0.11))
+	_add_sphere(rider, Vector3(0, 1.69, -0.52), 0.19, Color(0.12, 0.68, 0.86))
+	_add_box(rider, Vector3(0, 1.46, -0.23), Vector3(0.34, 0.055, 0.08), Color(0.025, 0.035, 0.05))
+	var left_arm := _add_capsule(rider, Vector3(-0.39, 1.22, -0.42), 0.105, 0.72, Color(0.96, 0.24, 0.045))
+	left_arm.rotation_degrees = Vector3(0, 0, -48)
+	var right_arm := _add_capsule(rider, Vector3(0.39, 1.22, -0.42), 0.105, 0.72, Color(0.96, 0.24, 0.045))
+	right_arm.rotation_degrees = Vector3(0, 0, 48)
+	var left_glove := _add_sphere(rider, Vector3(-0.66, 1.43, -0.69), 0.12, Color(0.035, 0.045, 0.06))
+	var right_glove := _add_sphere(rider, Vector3(0.66, 1.43, -0.69), 0.12, Color(0.035, 0.045, 0.06))
+	var left_leg := _add_capsule(rider, Vector3(-0.22, 0.75, 0.36), 0.13, 0.72, Color(0.025, 0.04, 0.07))
+	left_leg.rotation_degrees.x = 75.0
+	var right_leg := _add_capsule(rider, Vector3(0.22, 0.75, 0.36), 0.13, 0.72, Color(0.025, 0.04, 0.07))
+	right_leg.rotation_degrees.x = 75.0
 
 	var wake := GPUParticles3D.new()
 	wake.name = "WaterWake"
@@ -981,6 +1000,23 @@ func _add_cylinder(parent: Node, pos: Vector3, radius: float, height: float, col
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
 	mat.metallic = 0.12
+	instance.material_override = mat
+	parent.add_child(instance)
+	return instance
+
+func _add_capsule(parent: Node, pos: Vector3, radius: float, height: float, color: Color) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	var mesh := CapsuleMesh.new()
+	mesh.radius = radius
+	mesh.height = maxf(height, radius * 2.0)
+	mesh.radial_segments = 12
+	mesh.rings = 6
+	instance.mesh = mesh
+	instance.position = pos
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.42
+	mat.metallic = 0.08
 	instance.material_override = mat
 	parent.add_child(instance)
 	return instance
