@@ -5,6 +5,7 @@ extends Node3D
 
 var rider: Node3D
 var camera: Camera3D
+var wake_particles: GPUParticles3D
 var speed := 0.0
 var steer := 0.0
 var race_time := 0.0
@@ -163,6 +164,7 @@ func _build_player() -> void:
 	_add_box(rider, Vector3(0, 0.02, 1.5), Vector3(0.8, 0.08, 0.6), Color(0.0, 0.85, 1.0))
 	var wake := GPUParticles3D.new()
 	wake.name = "WaterWake"
+	wake_particles = wake
 	wake.position = Vector3(0, 0.05, 2.2)
 	wake.amount = 48
 	wake.lifetime = 0.65
@@ -200,10 +202,12 @@ func _update_player(delta: float) -> void:
 	if menu_open:
 		return
 	var input_steer := Input.get_axis("ui_left", "ui_right")
-	if left_down:
-		input_steer -= 1.0
-	if right_down:
-		input_steer += 1.0
+	if left_down and not right_down:
+		input_steer = -1.0
+	elif right_down and not left_down:
+		input_steer = 1.0
+	elif left_down and right_down:
+		input_steer = 0.0
 	input_steer = clampf(input_steer, -1.0, 1.0)
 	steer = move_toward(steer, input_steer, delta * 3.2)
 
@@ -265,6 +269,10 @@ func _update_camera(delta: float) -> void:
 	var target := rider.global_position + Vector3(0, 7.5, 16.5)
 	camera.global_position = camera.global_position.lerp(target, minf(delta * 3.5, 1.0))
 	camera.look_at(rider.global_position + Vector3(0, 1.2, -7), Vector3.UP)
+	var speed_ratio := clampf(speed / MAX_SPEED, 0.0, 1.0)
+	camera.fov = lerpf(70.0, 82.0, speed_ratio)
+	if is_instance_valid(wake_particles):
+		wake_particles.emitting = speed > 2.0
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
@@ -435,15 +443,15 @@ func _toggle_pause() -> void:
 func _make_hold_button(root: Control, caption: String, offset: Vector2, action: String) -> void:
 	var button := Button.new()
 	button.text = caption
-	button.custom_minimum_size = Vector2(104, 76)
+	button.custom_minimum_size = Vector2(112, 82)
 	button.anchor_left = 0.0 if offset.x >= 0 else 1.0
 	button.anchor_right = button.anchor_left
 	button.anchor_top = 1.0
 	button.anchor_bottom = 1.0
 	button.offset_left = offset.x
-	button.offset_right = offset.x + 104
+	button.offset_right = offset.x + 112
 	button.offset_top = offset.y
-	button.offset_bottom = offset.y + 76
+	button.offset_bottom = offset.y + 82
 	button.add_theme_font_size_override("font_size", 17)
 	button.add_theme_color_override("font_color", Color.WHITE)
 	var style := StyleBoxFlat.new()
