@@ -13,6 +13,8 @@ var finished := false
 var gates_passed := 0
 var gates_missed := 0
 var gate_nodes: Array[Node3D] = []
+var obstacle_data: Array[Dictionary] = []
+var collisions := 0
 var hud_label: Label
 var time_label: Label
 var message_label: Label
@@ -86,6 +88,7 @@ func _build_world() -> void:
 		_add_island(-48.0 - float(i % 3) * 7.0, z - 20.0, 1.0 + float(i % 2) * 0.4)
 		_add_island(48.0 + float(i % 4) * 6.0, z - 4.0, 1.1)
 	_add_race_gates()
+	_add_obstacles()
 
 func _add_island(x: float, z: float, scale: float) -> void:
 	var island := MeshInstance3D.new()
@@ -113,6 +116,16 @@ func _add_race_gates() -> void:
 		_add_cylinder(gate, Vector3(12, 2.4, 0), 0.45, 4.8, Color(1.0, 0.25, 0.16))
 		_add_box(gate, Vector3(0, 4.7, 0), Vector3(24.0, 0.35, 0.5), Color(0.0, 0.88, 1.0))
 		gate_nodes.append(gate)
+
+func _add_obstacles() -> void:
+	# Floating buoys are placed between the race gates.
+	for i in range(8):
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var x := side * 16.0
+		var z := -43.0 - float(i) * 43.0
+		_add_sphere(self, Vector3(x, 0.45, z), 1.15, Color(1.0, 0.48, 0.04))
+		_add_cylinder(self, Vector3(x, 1.55, z), 0.16, 1.5, Color(1.0, 0.88, 0.3))
+		obstacle_data.append({"position": Vector3(x, 0.0, z), "cleared": false})
 
 func _build_player() -> void:
 	rider = Node3D.new()
@@ -182,6 +195,15 @@ func _update_player(delta: float) -> void:
 	rider.position.z -= speed * delta * 0.52
 	rider.rotation.z = lerpf(rider.rotation.z, -steer * 0.22, delta * 4.0)
 	rider.rotation.y = lerpf(rider.rotation.y, -steer * 0.12, delta * 3.0)
+
+	for obstacle in obstacle_data:
+		if not obstacle["cleared"]:
+			var obstacle_pos: Vector3 = obstacle["position"]
+			if absf(rider.position.z - obstacle_pos.z) < maxf(1.0, speed * delta * 0.55) and absf(rider.position.x - obstacle_pos.x) < 2.8:
+				obstacle["cleared"] = true
+				collisions += 1
+				speed *= 0.35
+				_show_message("BOUÉE HEURTÉE !\nVitesse réduite !")
 
 	for gate in gate_nodes:
 		if gate.visible and rider.position.z < gate.position.z:
@@ -289,7 +311,7 @@ func _set_control(action: String, value: bool) -> void:
 
 func _update_hud() -> void:
 	if is_instance_valid(hud_label):
-		hud_label.text = "SPEED  %03d km/h     GATES  %02d / %02d     MISSED  %02d" % [int(speed * 4.2), gates_passed, GATE_COUNT, gates_missed]
+		hud_label.text = "SPEED  %03d km/h     GATES  %02d / %02d     MISSED  %02d     HITS  %02d" % [int(speed * 4.2), gates_passed, GATE_COUNT, gates_missed, collisions]
 	if is_instance_valid(time_label):
 		time_label.text = "TIME  %05.1f s" % race_time
 
@@ -301,6 +323,9 @@ func _restart_race() -> void:
 	finished = false
 	gates_passed = 0
 	gates_missed = 0
+	collisions = 0
+	for obstacle in obstacle_data:
+		obstacle["cleared"] = false
 	rider.position = Vector3(0, 0.3, 8)
 	rider.rotation = Vector3.ZERO
 	for gate in gate_nodes:
