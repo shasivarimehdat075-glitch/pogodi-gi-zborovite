@@ -240,8 +240,9 @@ func _update_player(delta: float) -> void:
 				if new_record:
 					best_time = race_time
 					_save_best_time()
-				var record_text := "\nNOUVEAU RECORD !" if new_record else "\nRecord : %.1f s" % best_time
-				_show_message("ARRIVÉE !\nPortes réussies : %d / %d\nManquées : %d%s\nAppuie sur RESTART." % [gates_passed, GATE_COUNT, gates_missed, record_text])
+				var record_text := "NOUVEAU RECORD !" if new_record else "Record : %.1f s" % best_time
+				var score := maxi(0, gates_passed * 100 - gates_missed * 40 - collisions * 15)
+				_show_message("COURSE TERMINÉE !\n\nTEMPS : %.1f s\nPORTES : %d / %d\nMANQUÉES : %d   COLLISIONS : %d\nSCORE : %d POINTS\n\n%s\nAppuie sur RESTART." % [race_time, gates_passed, GATE_COUNT, gates_missed, collisions, score, record_text])
 
 	if started and not finished and message_label.visible:
 		message_label.visible = false
@@ -277,8 +278,14 @@ func _build_hud() -> void:
 	time_label.add_theme_color_override("font_color", Color(0.82, 0.9, 1.0))
 	root.add_child(time_label)
 
+	best_time_label = Label.new()
+	best_time_label.position = Vector2(30, 122)
+	best_time_label.add_theme_font_size_override("font_size", 16)
+	best_time_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.28))
+	root.add_child(best_time_label)
+
 	progress_label = Label.new()
-	progress_label.position = Vector2(30, 126)
+	progress_label.position = Vector2(30, 150)
 	progress_label.text = "PROGRESSION DE LA COURSE"
 	progress_label.add_theme_font_size_override("font_size", 15)
 	progress_label.add_theme_color_override("font_color", Color(0.3, 0.92, 1.0))
