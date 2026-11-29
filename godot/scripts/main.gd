@@ -11,6 +11,7 @@ var race_time := 0.0
 var started := false
 var finished := false
 var gates_passed := 0
+var gates_missed := 0
 var gate_nodes: Array[Node3D] = []
 var hud_label: Label
 var time_label: Label
@@ -148,11 +149,15 @@ func _update_player(delta: float) -> void:
 	for gate in gate_nodes:
 		if gate.visible and rider.position.z < gate.position.z:
 			gate.visible = false
-			gates_passed += 1
-			if gates_passed >= GATE_COUNT:
+			if absf(rider.position.x) <= 10.5:
+				gates_passed += 1
+			else:
+				gates_missed += 1
+				_show_message("PORTE MANQUÉE !\nReviens au centre !")
+			if gates_passed + gates_missed >= GATE_COUNT:
 				finished = true
 				speed = 0.0
-				_show_message("FINISH!\nCourse terminée !")
+				_show_message("ARRIVÉE !\nPortes réussies : %d / %d\nManquées : %d\nAppuie sur RESTART." % [gates_passed, GATE_COUNT, gates_missed])
 
 	if started and not finished and message_label.visible:
 		message_label.visible = false
@@ -200,6 +205,17 @@ func _build_hud() -> void:
 	_make_hold_button(root, "▶", Vector2(138, -118), "right")
 	_make_hold_button(root, "BRAKE", Vector2(-250, -118), "brake")
 	_make_hold_button(root, "ACCELERATE", Vector2(-130, -118), "throttle")
+	var restart_button := Button.new()
+	restart_button.text = "RESTART"
+	restart_button.anchor_left = 1.0
+	restart_button.anchor_right = 1.0
+	restart_button.offset_left = -142
+	restart_button.offset_right = -28
+	restart_button.offset_top = 20
+	restart_button.offset_bottom = 66
+	restart_button.add_theme_font_size_override("font_size", 18)
+	restart_button.pressed.connect(_restart_race)
+	root.add_child(restart_button)
 
 func _make_hold_button(root: Control, caption: String, offset: Vector2, action: String) -> void:
 	var button := Button.new()
@@ -236,9 +252,25 @@ func _set_control(action: String, value: bool) -> void:
 
 func _update_hud() -> void:
 	if is_instance_valid(hud_label):
-		hud_label.text = "SPEED  %03d km/h     GATES  %02d / %02d" % [int(speed * 4.2), gates_passed, GATE_COUNT]
+		hud_label.text = "SPEED  %03d km/h     GATES  %02d / %02d     MISSED  %02d" % [int(speed * 4.2), gates_passed, GATE_COUNT, gates_missed]
 	if is_instance_valid(time_label):
 		time_label.text = "TIME  %05.1f s" % race_time
+
+func _restart_race() -> void:
+	speed = 0.0
+	steer = 0.0
+	race_time = 0.0
+	started = false
+	finished = false
+	gates_passed = 0
+	gates_missed = 0
+	rider.position = Vector3(0, 0.3, 8)
+	rider.rotation = Vector3.ZERO
+	for gate in gate_nodes:
+		gate.visible = true
+	camera.position = Vector3(0, 8, 17)
+	_show_message("JET SKI RACING 3D\nTap ACCELERATE to start!")
+	_update_hud()
 
 func _show_message(text_value: String) -> void:
 	if is_instance_valid(message_label):
