@@ -104,6 +104,10 @@ func _build_world() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.55, 0.72, 0.9)
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.32, 0.66, 0.82)
+	env.fog_density = 0.0018
+	env.fog_sun_scatter = 0.12
 	world_env.environment = env
 	add_child(world_env)
 
@@ -132,8 +136,8 @@ func _build_world() -> void:
 
 	for i in range(12):
 		var z := -float(i) * 42.0
-		_add_island(-48.0 - float(i % 3) * 7.0, z - 20.0, 1.0 + float(i % 2) * 0.4)
-		_add_island(48.0 + float(i % 4) * 6.0, z - 4.0, 1.1)
+		_add_island(-39.0 - float(i % 3) * 4.0, z - 20.0, 1.0 + float(i % 2) * 0.4)
+		_add_island(39.0 + float(i % 4) * 4.0, z - 4.0, 1.1)
 	_add_race_gates()
 	_add_obstacles()
 	_add_nitro_pickups()
@@ -414,14 +418,14 @@ func _update_buoys() -> void:
 		pickup.scale = Vector3.ONE * pulse
 
 func _update_camera(delta: float) -> void:
-	var target := rider.global_position + Vector3(0, 7.5, 16.5)
+	var target := rider.global_position + Vector3(0, 5.8, 15.5)
 	camera.global_position = camera.global_position.lerp(target, minf(delta * 3.5, 1.0))
 	if camera_shake_time > 0.0:
 		camera_shake_time = maxf(0.0, camera_shake_time - delta)
 		var shake_fade := camera_shake_time / 0.32
 		var shake_offset := Vector3(randf_range(-1.0, 1.0), randf_range(-0.65, 0.65), 0.0) * camera_shake_strength * shake_fade
 		camera.global_position += shake_offset
-	camera.look_at(rider.global_position + Vector3(0, 1.2, -7), Vector3.UP)
+	camera.look_at(rider.global_position + Vector3(0, 1.0, -12), Vector3.UP)
 	var speed_ratio := clampf(speed / MAX_SPEED, 0.0, 1.0)
 	camera.fov = lerpf(70.0, 82.0, speed_ratio)
 	if is_instance_valid(wake_particles):
