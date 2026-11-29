@@ -179,7 +179,7 @@ func _add_obstacles() -> void:
 
 func _add_nitro_pickups() -> void:
 	for i in range(3):
-		var x := [-8.0, 9.0, -4.0][i]
+		var x: float = [-8.0, 9.0, -4.0][i]
 		var z := -58.0 - float(i) * 105.0
 		var pickup := Node3D.new()
 		pickup.position = Vector3(x, 1.5, z)
@@ -252,7 +252,7 @@ func _update_player(delta: float) -> void:
 
 	var accelerating := Input.is_action_pressed("ui_up") or throttle_down
 	var braking := Input.is_action_pressed("ui_down") or brake_down
-	var difficulty_speed := [0.78, 1.0, 1.22][difficulty_index]
+	var difficulty_speed: float = [0.78, 1.0, 1.22][difficulty_index]
 	if accelerating:
 		var nitro_multiplier := 1.25 if nitro_time > 0.0 else 1.0
 		speed = move_toward(speed, MAX_SPEED * difficulty_speed * nitro_multiplier, ACCEL * delta * difficulty_speed * nitro_multiplier)
@@ -328,7 +328,7 @@ func _update_player(delta: float) -> void:
 					_save_best_time()
 				var record_text := "NOUVEAU RECORD !" if new_record else "Record : %.1f s" % best_time
 				var base_score := maxi(0, gates_passed * 100 - gates_missed * 40 - collisions * 15)
-				var difficulty_multiplier := [0.8, 1.0, 1.25][difficulty_index]
+				var difficulty_multiplier: float = [0.8, 1.0, 1.25][difficulty_index]
 				var streak_bonus := best_streak * 25
 				var nitro_bonus := nitro_collected * 30
 				var score := int(round(float(base_score + streak_bonus + nitro_bonus) * difficulty_multiplier))
@@ -702,7 +702,7 @@ func _update_hud() -> void:
 		progress_bar.value = gates_passed + gates_missed
 	if is_instance_valid(progress_label):
 		var medal_names := ["AUCUNE", "BRONZE", "ARGENT", "OR"]
-		var medal_name := medal_names[clampi(best_medal, 0, 3)]
+		var medal_name: String = medal_names[clampi(best_medal, 0, 3)]
 		progress_label.text = "COURSE  %02d/%02d   RECORD  %d PTS   MÉDAILLE  %s" % [gates_passed + gates_missed, GATE_COUNT, best_score, medal_name]
 
 func _load_best_time() -> void:
@@ -714,25 +714,25 @@ func _load_best_time() -> void:
 	best_streak_record = 0
 	var config := ConfigFile.new()
 	if config.load("user://jet_ski_records.cfg") == OK:
-		var record_key := ["best_time_easy", "best_time_normal", "best_time_hard"][difficulty_index]
+		var record_key: String = ["best_time_easy", "best_time_normal", "best_time_hard"][difficulty_index]
 		best_time = float(config.get_value("records", record_key, config.get_value("records", "best_time", 0.0) if difficulty_index == 1 else 0.0))
-		var medal_key := ["best_medal_easy", "best_medal_normal", "best_medal_hard"][difficulty_index]
+		var medal_key: String = ["best_medal_easy", "best_medal_normal", "best_medal_hard"][difficulty_index]
 		best_medal = int(config.get_value("records", medal_key, 0))
-		var score_key := ["best_score_easy", "best_score_normal", "best_score_hard"][difficulty_index]
+		var score_key: String = ["best_score_easy", "best_score_normal", "best_score_hard"][difficulty_index]
 		best_score = int(config.get_value("records", score_key, 0))
-		var gates_key := ["best_gates_easy", "best_gates_normal", "best_gates_hard"][difficulty_index]
+		var gates_key: String = ["best_gates_easy", "best_gates_normal", "best_gates_hard"][difficulty_index]
 		best_gates = int(config.get_value("records", gates_key, 0))
-		var nitros_key := ["best_nitros_easy", "best_nitros_normal", "best_nitros_hard"][difficulty_index]
+		var nitros_key: String = ["best_nitros_easy", "best_nitros_normal", "best_nitros_hard"][difficulty_index]
 		best_nitros = int(config.get_value("records", nitros_key, 0))
-		var streak_key := ["best_streak_easy", "best_streak_normal", "best_streak_hard"][difficulty_index]
+		var streak_key: String = ["best_streak_easy", "best_streak_normal", "best_streak_hard"][difficulty_index]
 		best_streak_record = int(config.get_value("records", streak_key, 0))
 
 func _save_best_stats() -> void:
 	var config := ConfigFile.new()
 	config.load("user://jet_ski_records.cfg")
-	var gates_key := ["best_gates_easy", "best_gates_normal", "best_gates_hard"][difficulty_index]
-	var nitros_key := ["best_nitros_easy", "best_nitros_normal", "best_nitros_hard"][difficulty_index]
-	var streak_key := ["best_streak_easy", "best_streak_normal", "best_streak_hard"][difficulty_index]
+	var gates_key: String = ["best_gates_easy", "best_gates_normal", "best_gates_hard"][difficulty_index]
+	var nitros_key: String = ["best_nitros_easy", "best_nitros_normal", "best_nitros_hard"][difficulty_index]
+	var streak_key: String = ["best_streak_easy", "best_streak_normal", "best_streak_hard"][difficulty_index]
 	config.set_value("records", gates_key, best_gates)
 	config.set_value("records", nitros_key, best_nitros)
 	config.set_value("records", streak_key, best_streak_record)
@@ -743,7 +743,7 @@ func _save_best_stats() -> void:
 func _save_best_score() -> void:
 	var config := ConfigFile.new()
 	config.load("user://jet_ski_records.cfg")
-	var score_key := ["best_score_easy", "best_score_normal", "best_score_hard"][difficulty_index]
+	var score_key: String = ["best_score_easy", "best_score_normal", "best_score_hard"][difficulty_index]
 	config.set_value("records", score_key, best_score)
 	var error := config.save("user://jet_ski_records.cfg")
 	if error != OK:
@@ -752,7 +752,7 @@ func _save_best_score() -> void:
 func _save_best_medal() -> void:
 	var config := ConfigFile.new()
 	config.load("user://jet_ski_records.cfg")
-	var medal_key := ["best_medal_easy", "best_medal_normal", "best_medal_hard"][difficulty_index]
+	var medal_key: String = ["best_medal_easy", "best_medal_normal", "best_medal_hard"][difficulty_index]
 	config.set_value("records", medal_key, best_medal)
 	var error := config.save("user://jet_ski_records.cfg")
 	if error != OK:
@@ -761,7 +761,7 @@ func _save_best_medal() -> void:
 func _save_best_time() -> void:
 	var config := ConfigFile.new()
 	config.load("user://jet_ski_records.cfg")
-	var record_key := ["best_time_easy", "best_time_normal", "best_time_hard"][difficulty_index]
+	var record_key: String = ["best_time_easy", "best_time_normal", "best_time_hard"][difficulty_index]
 	config.set_value("records", record_key, best_time)
 	if difficulty_index == 1:
 		config.set_value("records", "best_time", best_time)
