@@ -30,6 +30,7 @@ var buoy_beacons: Array[MeshInstance3D] = []
 var gate_lights: Array[MeshInstance3D] = []
 var coastal_plants: Array[MeshInstance3D] = []
 var cloud_nodes: Array[Node3D] = []
+var cloud_base_positions: Array[Vector3] = []
 var nitro_data: Array[Dictionary] = []
 var nitro_nodes: Array[Node3D] = []
 var nitro_time := 0.0
@@ -163,6 +164,7 @@ func _add_distant_clouds() -> void:
 		cloud.position = Vector3(side * (58.0 + float(i % 3) * 12.0), 34.0 + float(i % 4) * 4.0, z)
 		add_child(cloud)
 		cloud_nodes.append(cloud)
+		cloud_base_positions.append(cloud.position)
 		for puff in range(4):
 			var puff_mesh := MeshInstance3D.new()
 			var puff_shape := SphereMesh.new()
@@ -590,7 +592,7 @@ func _update_buoys() -> void:
 		var cloud := cloud_nodes[i]
 		var drift_phase := wave_time * 0.08 + float(i) * 0.9
 		var drift_side := -1.0 if i % 2 == 0 else 1.0
-		cloud.position.x += sin(drift_phase) * 0.002 * drift_side
+		cloud.position.x = cloud_base_positions[i].x + sin(drift_phase) * 2.5 * drift_side
 	for i in range(nitro_nodes.size()):
 		var pickup := nitro_nodes[i]
 		var phase := wave_time * 2.4 + float(i) * 1.7
