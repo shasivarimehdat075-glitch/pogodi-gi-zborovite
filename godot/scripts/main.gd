@@ -678,6 +678,7 @@ func _save_best_medal() -> void:
 
 func _save_best_time() -> void:
 	var config := ConfigFile.new()
+	config.load("user://jet_ski_records.cfg")
 	var record_key := ["best_time_easy", "best_time_normal", "best_time_hard"][difficulty_index]
 	config.set_value("records", record_key, best_time)
 	if difficulty_index == 1:
