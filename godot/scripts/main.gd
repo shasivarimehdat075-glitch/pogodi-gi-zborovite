@@ -404,9 +404,11 @@ func _build_hud() -> void:
 	add_child(layer)
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.resized.connect(_layout_hud.bind(root))
 	layer.add_child(root)
 
 	var title := Label.new()
+	title.name = "Title"
 	title.text = "SM GAMES  |  JET SKI RACING 3D"
 	title.position = Vector2(28, 18)
 	title.add_theme_font_size_override("font_size", 24)
@@ -488,6 +490,7 @@ func _build_hud() -> void:
 	restart_button.add_theme_font_size_override("font_size", 18)
 	restart_button.pressed.connect(_restart_race)
 	root.add_child(restart_button)
+	_layout_hud(root)
 
 func _build_start_menu(root: Control) -> void:
 	menu_layer = Control.new()
@@ -575,6 +578,7 @@ func _toggle_pause() -> void:
 
 func _make_hold_button(root: Control, caption: String, offset: Vector2, action: String) -> void:
 	var button := Button.new()
+	button.name = "Touch_" + action
 	button.text = caption
 	button.custom_minimum_size = Vector2(112, 82)
 	button.anchor_left = 0.0 if offset.x >= 0 else 1.0
@@ -606,9 +610,61 @@ func _set_control(action: String, value: bool) -> void:
 		"throttle": throttle_down = value
 		"brake": brake_down = value
 
-func _update_hud() -> void:
+func _layout_hud(root: Control) -> void:
+	if not is_instance_valid(root):
+		return
+	var screen_width := root.size.x
+	var compact := screen_width < 900.0
+	var button_width := clampf((screen_width - 56.0) / 4.0, 72.0, 112.0) if compact else 112.0
+	var button_height := 66.0 if compact else 82.0
+	var gap := 8.0
+	var left_one := root.get_node_or_null("Touch_left") as Button
+	var left_two := root.get_node_or_null("Touch_right") as Button
+	var right_one := root.get_node_or_null("Touch_brake") as Button
+	var right_two := root.get_node_or_null("Touch_throttle") as Button
+	var controls := [left_one, left_two, right_one, right_two]
+	for control in controls:
+		if control != null:
+			control.custom_minimum_size = Vector2(button_width, button_height)
+			control.offset_top = -button_height - 18.0
+			control.offset_bottom = -18.0
+	if left_one != null:
+		left_one.offset_left = 16.0
+		left_one.offset_right = 16.0 + button_width
+	if left_two != null:
+		left_two.offset_left = 16.0 + button_width + gap
+		left_two.offset_right = 16.0 + button_width * 2.0 + gap
+	if right_one != null:
+		right_one.offset_left = -button_width * 2.0 - gap - 16.0
+		right_one.offset_right = -button_width - gap - 16.0
+	if right_two != null:
+		right_two.offset_left = -button_width - 16.0
+		right_two.offset_right = -16.0
 	if is_instance_valid(hud_label):
-		hud_label.text = "SPEED  %03d km/h     GATES  %02d / %02d     MISSED  %02d     HITS  %02d     STREAK  x%02d     NITRO  %d" % [int(speed * 4.2), gates_passed, GATE_COUNT, gates_missed, collisions, clean_streak, nitro_collected]
+		hud_label.add_theme_font_size_override("font_size", 15 if compact else 22)
+	var title_label := root.get_node_or_null("Title") as Label
+	if title_label != null:
+		title_label.add_theme_font_size_override("font_size", 17 if compact else 24)
+	if is_instance_valid(progress_bar):
+		progress_bar.size.x = minf(360.0, maxf(180.0, screen_width - 60.0))
+	if is_instance_valid(pause_button):
+		pause_button.offset_left = -250 if compact else -270
+		pause_button.offset_right = -146 if compact else -154
+		pause_button.offset_top = 16
+		pause_button.offset_bottom = 56 if compact else 66
+	if is_instance_valid(menu_layer):
+		var panel := menu_layer.get_child(1) as PanelContainer if menu_layer.get_child_count() > 1 else null
+		if panel != null and compact:
+			panel.position = Vector2(-minf(220.0, screen_width * 0.46), -175)
+			panel.size = Vector2(minf(440.0, screen_width * 0.92), 350)
+
+func _update_hud() -> void:
+	var compact_hud := get_viewport().get_visible_rect().size.x < 900.0
+	if is_instance_valid(hud_label):
+		if compact_hud:
+			hud_label.text = "VIT. %03d  PORTES %02d/%02d  RATÉES %02d  CHOCS %02d" % [int(speed * 4.2), gates_passed, GATE_COUNT, gates_missed, collisions]
+		else:
+			hud_label.text = "SPEED  %03d km/h     GATES  %02d / %02d     MISSED  %02d     HITS  %02d     STREAK  x%02d     NITRO  %d" % [int(speed * 4.2), gates_passed, GATE_COUNT, gates_missed, collisions, clean_streak, nitro_collected]
 		var speed_color := Color(0.0, 0.95, 1.0) if nitro_time > 0.0 else Color(1.0, 0.72, 0.28) if speed >= MAX_SPEED * 0.9 else Color.WHITE
 		hud_label.add_theme_color_override("font_color", speed_color)
 	if is_instance_valid(time_label):
