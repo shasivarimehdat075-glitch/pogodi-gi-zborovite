@@ -250,8 +250,11 @@ func _add_obstacles() -> void:
 		var buoy := Node3D.new()
 		buoy.position = Vector3(x, 0.0, z)
 		add_child(buoy)
-		_add_sphere(buoy, Vector3(0, 0.45, 0), 1.15, Color(1.0, 0.48, 0.04))
-		_add_cylinder(buoy, Vector3(0, 1.55, 0), 0.16, 1.5, Color(1.0, 0.88, 0.3))
+		_add_sphere(buoy, Vector3(0, 0.45, 0), 1.15, Color(1.0, 0.34, 0.035))
+		_add_cylinder(buoy, Vector3(0, 1.10, 0), 0.72, 0.28, Color(0.96, 0.94, 0.86))
+		_add_cylinder(buoy, Vector3(0, 1.55, 0), 0.16, 1.5, Color(1.0, 0.82, 0.22))
+		_add_sphere(buoy, Vector3(0, 2.35, 0), 0.22, Color(1.0, 0.92, 0.48))
+		_add_box(buoy, Vector3(0, 0.42, -0.98), Vector3(0.08, 0.06, 0.08), Color.WHITE)
 		buoy_nodes.append(buoy)
 		obstacle_data.append({"position": Vector3(x, 0.0, z), "cleared": false})
 
