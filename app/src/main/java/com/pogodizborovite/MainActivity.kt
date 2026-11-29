@@ -38,6 +38,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
@@ -1530,7 +1531,7 @@ private fun startStation() {
  val pageScrollState = rememberScrollState()
  var soundVolume by remember { mutableFloatStateOf(settings.getFloat("sound_volume",0.75f)) }
  fun play(tone:Int) { playGameSound(context,tone,soundsOn,soundVolume) }
- val pageBg=if(darkMode) Color(0xFF101B3D) else Color(0xFFF3F6FC)
+ val pageBg=if(darkMode) Color(0xFF050914) else Color(0xFFF3F6FC)
  val panel=if(darkMode) Color(0xFF24365F) else Color.White
  val mainText=if(darkMode) Color.White else Color(0xFF17233D)
  val secondaryText=if(darkMode) Color(0xFFB8C8EA) else Color(0xFF52627A)
@@ -1541,7 +1542,24 @@ private fun startStation() {
  var message by remember { mutableStateOf("Избери категорија за да започнеш!") }
  LaunchedEffect(solved) { if (solved && selected >= 0) { delay(900); val cat=categories[selected]; if (level+1 < cat.puzzles.size) { level++; message=extraText("enter_word",selectedLanguage) } else { selected=-1; message="Категоријата е завршена! Браво! 🎉" }; answer=""; solved=false; hint=false; wrongAttempts=0 } }
  MaterialTheme(colorScheme=if(darkMode) darkColorScheme(primary=Color(0xFF8DE1D2)) else lightColorScheme(primary=Color(0xFF008F83))){
- Box(Modifier.fillMaxSize().background(pageBg)) {
+ Box(
+  Modifier.fillMaxSize().background(
+   if(darkMode) Brush.verticalGradient(
+    colors=listOf(Color(0xFF050914),Color(0xFF101A32),Color(0xFF090D1B),Color(0xFF050914))
+   ) else Brush.verticalGradient(colors=listOf(Color(0xFFF4F8FF),Color(0xFFE8F0FF),Color(0xFFF7F9FF)))
+  )
+ ) {
+  if(darkMode) {
+   Box(Modifier.fillMaxSize().background(Brush.radialGradient(
+    colors=listOf(Color(0x5530CFFF),Color.Transparent),
+    radius=620f
+   )))
+   Box(Modifier.fillMaxSize().background(Brush.radialGradient(
+    colors=listOf(Color(0x44FF315A),Color.Transparent),
+    center=androidx.compose.ui.geometry.Offset(900f,1500f),
+    radius=760f
+   )))
+  }
  Column(Modifier.fillMaxSize().verticalScroll(pageScrollState).padding(start=18.dp,end=18.dp,top=18.dp,bottom=88.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(14.dp)){
  Text("🧩 "+when(selectedLanguage){"fr"->"DEVINE LES MOTS";"sq"->"GJEJI FJALËT";"en"->"GUESS THE WORDS";else->"ПОГОДИ ГИ ЗБОРОВИТЕ"},color=mainText,fontSize=24.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
  Box(Modifier.fillMaxWidth()) {
