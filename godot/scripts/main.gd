@@ -38,6 +38,8 @@ var pause_button: Button
 var progress_bar: ProgressBar
 var progress_label: Label
 var message_timer := 0.0
+var camera_shake_time := 0.0
+var camera_shake_strength := 0.0
 
 const MAX_SPEED := 34.0
 const ACCEL := 18.0
@@ -247,6 +249,8 @@ func _update_player(delta: float) -> void:
 				obstacle["cleared"] = true
 				if absf(cross_x - obstacle_pos.x) < 2.8:
 					collisions += 1
+					camera_shake_time = 0.32
+					camera_shake_strength = 0.32
 					clean_streak = 0
 					speed *= 0.35
 					_show_message("BOUÉE HEURTÉE !\\nVitesse réduite !")
@@ -294,6 +298,11 @@ func _update_buoys() -> void:
 func _update_camera(delta: float) -> void:
 	var target := rider.global_position + Vector3(0, 7.5, 16.5)
 	camera.global_position = camera.global_position.lerp(target, minf(delta * 3.5, 1.0))
+	if camera_shake_time > 0.0:
+		camera_shake_time = maxf(0.0, camera_shake_time - delta)
+		var shake_fade := camera_shake_time / 0.32
+		var shake_offset := Vector3(randf_range(-1.0, 1.0), randf_range(-0.65, 0.65), 0.0) * camera_shake_strength * shake_fade
+		camera.global_position += shake_offset
 	camera.look_at(rider.global_position + Vector3(0, 1.2, -7), Vector3.UP)
 	var speed_ratio := clampf(speed / MAX_SPEED, 0.0, 1.0)
 	camera.fov = lerpf(70.0, 82.0, speed_ratio)
@@ -550,6 +559,8 @@ func _restart_race() -> void:
 	for gate in gate_nodes:
 		gate.visible = true
 	camera.position = Vector3(0, 8, 17)
+	camera_shake_time = 0.0
+	camera_shake_strength = 0.0
 	if is_instance_valid(menu_layer):
 		menu_layer.visible = true
 	_update_difficulty_label()
