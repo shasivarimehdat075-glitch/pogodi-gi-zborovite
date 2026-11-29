@@ -138,9 +138,34 @@ func _build_world() -> void:
 		var z := -float(i) * 42.0
 		_add_island(-39.0 - float(i % 3) * 4.0, z - 20.0, 1.0 + float(i % 2) * 0.4)
 		_add_island(39.0 + float(i % 4) * 4.0, z - 4.0, 1.1)
+	_add_distant_clouds()
 	_add_race_gates()
 	_add_obstacles()
 	_add_nitro_pickups()
+
+
+func _add_distant_clouds() -> void:
+	# Soft, distant cloud clusters add scale to the tropical horizon.
+	var cloud_mat := StandardMaterial3D.new()
+	cloud_mat.albedo_color = Color(0.78, 0.9, 0.96, 0.88)
+	cloud_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cloud_mat.roughness = 1.0
+	for i in range(14):
+		var cloud := Node3D.new()
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var z := -35.0 - float(i) * 145.0
+		cloud.position = Vector3(side * (58.0 + float(i % 3) * 12.0), 34.0 + float(i % 4) * 4.0, z)
+		add_child(cloud)
+		for puff in range(4):
+			var puff_mesh := MeshInstance3D.new()
+			var puff_shape := SphereMesh.new()
+			puff_shape.radius = 1.0
+			puff_shape.height = 1.0
+			puff_mesh.mesh = puff_shape
+			puff_mesh.scale = Vector3(5.5 + float(puff % 2) * 2.0, 2.0 + float(puff % 3) * 0.35, 3.0)
+			puff_mesh.position = Vector3(float(puff - 2) * 3.2, sin(float(puff) * 1.4) * 0.8, 0.0)
+			puff_mesh.material_override = cloud_mat
+			cloud.add_child(puff_mesh)
 
 func _add_island(x: float, z: float, scale: float) -> void:
 	# Low sandy island base with a smaller green crown above the waterline.
