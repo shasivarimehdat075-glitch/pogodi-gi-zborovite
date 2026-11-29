@@ -45,3 +45,7 @@ An Android export preset and export-template setup are still required before an 
 The repository now includes `export_presets.cfg` with an **Android Debug** preset for the package `com.shasivari.smgames3dworld`, version `0.1.0`, landscape mode, and ARM64 only. It writes to `build/SM-GAMES-3D-WORLD-debug.apk`.
 
 Before exporting, install the matching Godot 4.3 Android export templates and configure OpenJDK 17 plus the Android SDK in the Godot editor. The preset intentionally contains no private release keystore credentials. This preset has been added to the branch but an Android APK has not yet been built or tested on a device.
+
+## Automatic Android debug build
+
+GitHub Actions workflow `.github/workflows/godot-android-apk.yml` builds a debug APK with the Godot 4.3 Android CI image when Godot project files change on `sm-games-3d-migration`, or when started manually from the Actions tab. On success, download the `SM-GAMES-3D-WORLD-Android-debug` artifact from that workflow run. This is a debug-signed test APK, not a Play Store release.
