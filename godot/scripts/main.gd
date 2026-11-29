@@ -6,6 +6,8 @@ extends Node3D
 var rider: Node3D
 var camera: Camera3D
 var wake_particles: GPUParticles3D
+var wake_process_material: ParticleProcessMaterial
+var wake_mesh_material: StandardMaterial3D
 var speed := 0.0
 var steer := 0.0
 var race_time := 0.0
@@ -201,6 +203,7 @@ func _build_player() -> void:
 	wake.explosiveness = 0.0
 	wake.emitting = true
 	var wake_process := ParticleProcessMaterial.new()
+	wake_process_material = wake_process
 	wake_process.direction = Vector3(0, 0.15, 1)
 	wake_process.spread = 28.0
 	wake_process.initial_velocity_min = 1.0
@@ -214,6 +217,7 @@ func _build_player() -> void:
 	wake_mesh.radius = 0.12
 	wake_mesh.height = 0.24
 	var wake_mat := StandardMaterial3D.new()
+	wake_mesh_material = wake_mat
 	wake_mat.albedo_color = Color(0.5, 0.88, 1.0, 0.65)
 	wake_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	wake_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -353,7 +357,17 @@ func _update_camera(delta: float) -> void:
 	var speed_ratio := clampf(speed / MAX_SPEED, 0.0, 1.0)
 	camera.fov = lerpf(70.0, 82.0, speed_ratio)
 	if is_instance_valid(wake_particles):
+		var boosting := nitro_time > 0.0
 		wake_particles.emitting = speed > 2.0
+		wake_particles.amount = 100 if boosting else 48
+		if is_instance_valid(wake_process_material):
+			wake_process_material.initial_velocity_min = 2.0 if boosting else 1.0
+			wake_process_material.initial_velocity_max = 7.0 if boosting else 4.0
+			wake_process_material.scale_min = 0.12 if boosting else 0.08
+			wake_process_material.scale_max = 0.38 if boosting else 0.28
+			wake_process_material.color = Color(0.0, 0.95, 1.0, 0.9) if boosting else Color(0.55, 0.9, 1.0, 0.72)
+		if is_instance_valid(wake_mesh_material):
+			wake_mesh_material.albedo_color = Color(0.0, 0.95, 1.0, 0.85) if boosting else Color(0.5, 0.88, 1.0, 0.65)
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
