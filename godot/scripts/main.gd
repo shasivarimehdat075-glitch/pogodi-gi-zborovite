@@ -452,6 +452,10 @@ func _build_player() -> void:
 	visor_material.emission_energy_multiplier = 0.55
 	helmet_visor.material_override = visor_material
 	_add_box(rider, Vector3(0, 1.46, -0.23), Vector3(0.34, 0.055, 0.08), Color(0.025, 0.035, 0.05))
+	# Contrasting helmet crown stripe and side graphics add a clearer racing silhouette.
+	_add_box(rider, Vector3(0, 2.035, -0.25), Vector3(0.095, 0.035, 0.42), Color(1.0, 0.72, 0.08))
+	_add_box(rider, Vector3(-0.305, 1.72, -0.25), Vector3(0.035, 0.12, 0.24), Color(0.0, 0.78, 0.92))
+	_add_box(rider, Vector3(0.305, 1.72, -0.25), Vector3(0.035, 0.12, 0.24), Color(0.0, 0.78, 0.92))
 	# Bright shoulder panels and reflective safety piping on the rider vest.
 	_add_box(rider, Vector3(-0.31, 1.29, -0.08), Vector3(0.10, 0.30, 0.30), Color(1.0, 0.72, 0.10))
 	_add_box(rider, Vector3(0.31, 1.29, -0.08), Vector3(0.10, 0.30, 0.30), Color(1.0, 0.72, 0.10))
