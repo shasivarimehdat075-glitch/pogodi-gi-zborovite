@@ -19,6 +19,12 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=0
 
+[display]
+window/energy_saving/keep_screen_on=true
+
+[application]
+run/max_fps=60
+
 [rendering]
 textures/vram_compression/import_etc2_astc=true
 renderer/rendering_method="gl_compatibility"
