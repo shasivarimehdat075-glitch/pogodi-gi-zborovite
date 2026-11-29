@@ -568,8 +568,8 @@ func _build_hud() -> void:
 
 	_make_hold_button(root, "◀", Vector2(28, -118), "left")
 	_make_hold_button(root, "▶", Vector2(138, -118), "right")
-	_make_hold_button(root, "BRAKE", Vector2(-250, -118), "brake")
-	_make_hold_button(root, "ACCELERATE", Vector2(-130, -118), "throttle")
+	_make_hold_button(root, "FREIN", Vector2(-250, -118), "brake")
+	_make_hold_button(root, "ACCÉLÉRER", Vector2(-130, -118), "throttle")
 	_build_start_menu(root)
 	pause_button = Button.new()
 	pause_button.text = "PAUSE"
@@ -579,7 +579,8 @@ func _build_hud() -> void:
 	pause_button.offset_right = -154
 	pause_button.offset_top = 20
 	pause_button.offset_bottom = 66
-	pause_button.add_theme_font_size_override("font_size", 18)
+	pause_button.add_theme_font_size_override("font_size", 15)
+	_style_hud_button(pause_button, Color(0.0, 0.82, 1.0))
 	pause_button.pressed.connect(_toggle_pause)
 	root.add_child(pause_button)
 	var restart_button := Button.new()
@@ -590,7 +591,8 @@ func _build_hud() -> void:
 	restart_button.offset_right = -28
 	restart_button.offset_top = 20
 	restart_button.offset_bottom = 66
-	restart_button.add_theme_font_size_override("font_size", 18)
+	restart_button.add_theme_font_size_override("font_size", 15)
+	_style_hud_button(restart_button, Color(1.0, 0.48, 0.22))
 	restart_button.pressed.connect(_restart_race)
 	root.add_child(restart_button)
 	_layout_hud(root)
@@ -685,6 +687,25 @@ func _toggle_pause() -> void:
 		pause_button.text = "REPRENDRE" if race_paused else "PAUSE"
 	_show_message("PAUSE" if race_paused else "REPRISE !")
 
+func _style_hud_button(button: Button, accent: Color) -> void:
+	button.add_theme_color_override("font_color", Color(0.94, 0.98, 1.0))
+	button.add_theme_color_override("font_hover_color", Color.WHITE)
+	button.add_theme_color_override("font_pressed_color", Color(0.02, 0.08, 0.13))
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.012, 0.055, 0.105, 0.94)
+	normal.border_color = accent
+	normal.set_border_width_all(2)
+	normal.set_corner_radius_all(12)
+	normal.shadow_color = Color(0.0, 0.0, 0.0, 0.4)
+	normal.shadow_size = 5
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = Color(0.025, 0.13, 0.21, 0.98)
+	var pressed := normal.duplicate() as StyleBoxFlat
+	pressed.bg_color = accent
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", pressed)
+
 func _make_hold_button(root: Control, caption: String, offset: Vector2, action: String) -> void:
 	var button := Button.new()
 	button.name = "Touch_" + action
@@ -698,16 +719,32 @@ func _make_hold_button(root: Control, caption: String, offset: Vector2, action: 
 	button.offset_right = offset.x + 112
 	button.offset_top = offset.y
 	button.offset_bottom = offset.y + 82
-	button.add_theme_font_size_override("font_size", 17)
-	button.add_theme_color_override("font_color", Color.WHITE)
+	button.add_theme_font_size_override("font_size", 16 if action == "throttle" or action == "brake" else 25)
+	button.add_theme_color_override("font_color", Color(0.94, 0.98, 1.0))
+	button.add_theme_color_override("font_hover_color", Color.WHITE)
+	button.add_theme_color_override("font_pressed_color", Color(0.02, 0.08, 0.13))
+	var accent := Color(0.0, 0.88, 1.0) if action == "throttle" or action == "right" else Color(1.0, 0.48, 0.22)
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.03, 0.12, 0.24, 0.88)
-	style.border_color = Color(0.0, 0.8, 1.0, 0.95)
+	style.bg_color = Color(0.012, 0.055, 0.105, 0.94)
+	style.border_color = accent
 	style.set_border_width_all(2)
-	style.set_corner_radius_all(16)
+	style.set_corner_radius_all(18)
+	style.shadow_color = Color(0.0, 0.0, 0.0, 0.42)
+	style.shadow_size = 7
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 7
+	style.content_margin_bottom = 7
+	var hover_style := style.duplicate() as StyleBoxFlat
+	hover_style.bg_color = Color(0.025, 0.13, 0.21, 0.98)
+	hover_style.border_color = Color(0.45, 0.96, 1.0)
+	var pressed_style := style.duplicate() as StyleBoxFlat
+	pressed_style.bg_color = accent
+	pressed_style.border_color = Color.WHITE
+	pressed_style.shadow_size = 2
 	button.add_theme_stylebox_override("normal", style)
-	button.add_theme_stylebox_override("hover", style)
-	button.add_theme_stylebox_override("pressed", style)
+	button.add_theme_stylebox_override("hover", hover_style)
+	button.add_theme_stylebox_override("pressed", pressed_style)
 	button.button_down.connect(func(): _set_control(action, true))
 	button.button_up.connect(func(): _set_control(action, false))
 	root.add_child(button)
