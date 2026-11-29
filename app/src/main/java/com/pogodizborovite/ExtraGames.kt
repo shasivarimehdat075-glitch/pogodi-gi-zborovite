@@ -259,23 +259,57 @@ private fun scoreForBubble(n:Int)=n*10
 }
 
 @Composable private fun ColorSortMini(ink:Color,panel:Color,accent:Color,onScore:(Int)->Unit) {
-    val palette=listOf(Color(0xFFE85D75),Color(0xFF4E9DE6),Color(0xFF65B98D))
-    var tubes by remember { mutableStateOf(listOf(listOf(0,1,2),listOf(1,2,0),listOf(2,0,1),emptyList())) }
+    val palette = listOf(Color(0xFFE85D75), Color(0xFF4E9DE6), Color(0xFF65B98D))
+    val initialTubes: List<List<Int>> = listOf(listOf(0, 1, 2), listOf(1, 2, 0), listOf(2, 0, 1), emptyList())
+    var tubes by remember { mutableStateOf<List<List<Int>>>(initialTubes) }
     var source by remember { mutableIntStateOf(-1) }
-    Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)){
-        Text("Trie chaque couleur dans son tube.",color=ink)
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly,verticalAlignment=Alignment.Bottom){
-            tubes.forEachIndexed{idx,tube->Column(Modifier.width(62.dp).height(150.dp).background(if(source==idx)accent else panel,RoundedCornerShape(12.dp)).clickable{
-                if(source<0){if(tube.isNotEmpty())source=idx}else if(source!=idx){
-                    val a=tubes[source];val b=tubes[idx]
-                    if(a.isNotEmpty()&&b.size<3&&(b.isEmpty()||b.last()==a.last())){tubes=tubes.toMutableList().also{it[source]=a.dropLast(1);it[idx]=b+a.last()};if(tubes.all{it.isEmpty()||it.size==3&&it.distinct().size==1})onScore(100)}
-                    source=-1
-                }else source=-1
-            },verticalArrangement=Arrangement.Bottom,horizontalAlignment=Alignment.CenterHorizontally){
-                tube.forEach{v->Box(Modifier.fillMaxWidth().weight(1f).padding(3.dp).background(palette[v],RoundedCornerShape(5.dp)))}
-                Text("${idx+1}",color=ink)
-            }}
+
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Trie chaque couleur dans son tube.", color = ink)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Bottom) {
+            for (idx in 0 until tubes.size) {
+                val tube = tubes[idx]
+                Column(
+                    modifier = Modifier
+                        .width(62.dp)
+                        .height(150.dp)
+                        .background(if (source == idx) accent else panel, RoundedCornerShape(12.dp))
+                        .clickable {
+                            if (source == -1) {
+                                if (tube.isNotEmpty()) source = idx
+                            } else if (source != idx) {
+                                val from = tubes[source]
+                                val to = tubes[idx]
+                                if (from.isNotEmpty() && to.size < 3 && (to.isEmpty() || to.last() == from.last())) {
+                                    val updated = tubes.toMutableList()
+                                    updated[source] = from.dropLast(1)
+                                    updated[idx] = to + from.last()
+                                    tubes = updated
+                                    if (updated.all { it.isEmpty() || (it.size == 3 && it.distinct().size == 1) }) onScore(100)
+                                }
+                                source = -1
+                            } else {
+                                source = -1
+                            }
+                        },
+                    verticalArrangement = Arrangement.Bottom,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    for (colorIndex in tube) {
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .weight(1f)
+                                .padding(3.dp)
+                                .background(palette[colorIndex], RoundedCornerShape(5.dp))
+                        )
+                    }
+                    Text("${idx + 1}", color = ink)
+                }
+            }
         }
-        Button(onClick={tubes=listOf(listOf(0,1,2),listOf(1,2,0),listOf(2,0,1),emptyList());source=-1;onScore(0)}){Text("Recommencer")}
+        Button(onClick = { tubes = initialTubes; source = -1; onScore(0) }) {
+            Text("Recommencer")
+        }
     }
 }
