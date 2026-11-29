@@ -250,19 +250,57 @@ func _add_race_gates() -> void:
 		var gate_x := sin(float(i) * 0.85) * 5.5
 		gate.position = Vector3(gate_x, 0, -24.0 - float(i) * GATE_SPACING)
 		add_child(gate)
-		var left_post := _add_cylinder(gate, Vector3(-12, 2.5, 0), 0.19, 5.0, Color(0.96, 0.20, 0.12))
-		var right_post := _add_cylinder(gate, Vector3(12, 2.5, 0), 0.19, 5.0, Color(0.96, 0.20, 0.12))
-		left_post.material_override.metallic = 0.22
-		right_post.material_override.metallic = 0.22
-		_add_cylinder(gate, Vector3(-12, 0.35, 0), 0.62, 0.34, Color(0.98, 0.42, 0.12))
-		_add_cylinder(gate, Vector3(12, 0.35, 0), 0.62, 0.34, Color(0.98, 0.42, 0.12))
-		_add_box(gate, Vector3(-12, 3.65, -0.01), Vector3(0.43, 0.20, 0.24), Color(1.0, 0.83, 0.20))
-		_add_box(gate, Vector3(12, 3.65, -0.01), Vector3(0.43, 0.20, 0.24), Color(1.0, 0.83, 0.20))
-		_add_box(gate, Vector3(0, 5.0, 0), Vector3(24.0, 0.24, 0.30), Color(0.0, 0.72, 0.90))
-		_add_box(gate, Vector3(0, 5.0, -0.18), Vector3(23.0, 0.07, 0.035), Color(0.62, 0.96, 1.0))
+
+		# Large vertical racing arch inspired by professional jet-ski courses.
+		var arch := MeshInstance3D.new()
+		var arch_mesh := TorusMesh.new()
+		arch_mesh.inner_radius = 7.35
+		arch_mesh.outer_radius = 8.05
+		arch_mesh.rings = 64
+		arch_mesh.ring_segments = 12
+		arch.mesh = arch_mesh
+		arch.position = Vector3(0, 8.0, 0)
+		var arch_material := StandardMaterial3D.new()
+		arch_material.albedo_color = Color(0.92, 0.96, 1.0)
+		arch_material.metallic = 0.18
+		arch_material.roughness = 0.24
+		arch_material.emission_enabled = true
+		arch_material.emission = Color(0.12, 0.18, 0.22)
+		arch_material.emission_energy_multiplier = 0.35
+		arch.material_override = arch_material
+		gate.add_child(arch)
+
+		# Red racing panels spaced around the white arch.
+		for panel in range(10):
+			var angle := TAU * float(panel) / 10.0
+			var panel_mesh := MeshInstance3D.new()
+			var panel_shape := SphereMesh.new()
+			panel_shape.radius = 0.72
+			panel_shape.height = 0.72
+			panel_mesh.mesh = panel_shape
+			panel_mesh.scale = Vector3(1.0, 1.0, 0.42)
+			panel_mesh.position = Vector3(cos(angle) * 7.72, 8.0 + sin(angle) * 7.72, -0.04)
+			var panel_material := StandardMaterial3D.new()
+			panel_material.albedo_color = Color(0.94, 0.055, 0.10) if panel % 2 == 0 else Color(0.98, 0.98, 1.0)
+			panel_material.roughness = 0.3
+			panel_mesh.material_override = panel_material
+			gate.add_child(panel_mesh)
+
+		# Floating bases and slim guide lights mark the entrance at water level.
+		_add_cylinder(gate, Vector3(-7.6, 0.35, 0), 0.72, 0.34, Color(0.96, 0.20, 0.12))
+		_add_cylinder(gate, Vector3(7.6, 0.35, 0), 0.72, 0.34, Color(0.96, 0.20, 0.12))
+		for side in [-1.0, 1.0]:
+			var guide := _add_box(gate, Vector3(side * 7.6, 1.15, 0), Vector3(0.12, 1.35, 0.16), Color(0.0, 0.82, 1.0))
+			var guide_material := StandardMaterial3D.new()
+			guide_material.albedo_color = Color(0.0, 0.82, 1.0)
+			guide_material.emission_enabled = true
+			guide_material.emission = Color(0.0, 0.62, 1.0)
+			guide_material.emission_energy_multiplier = 1.15
+			guide.material_override = guide_material
+
 		for marker in range(9):
-			var marker_x := -10.0 + float(marker) * 2.5
-			var gate_light := _add_sphere(gate, Vector3(marker_x, 5.18, 0.0), 0.12, Color(0.15, 0.94, 1.0))
+			var marker_x := -6.0 + float(marker) * 1.5
+			var gate_light := _add_sphere(gate, Vector3(marker_x, 0.24, 0.0), 0.11, Color(0.15, 0.94, 1.0))
 			var gate_light_material := StandardMaterial3D.new()
 			gate_light_material.albedo_color = Color(0.15, 0.94, 1.0)
 			gate_light_material.emission_enabled = true
