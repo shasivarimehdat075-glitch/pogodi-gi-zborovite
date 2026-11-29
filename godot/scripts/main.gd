@@ -26,6 +26,9 @@ var left_down := false
 var right_down := false
 var throttle_down := false
 var brake_down := false
+var countdown := 0.0
+var race_paused := false
+var pause_button: Button
 
 const MAX_SPEED := 34.0
 const ACCEL := 18.0
@@ -41,9 +44,15 @@ func _ready() -> void:
 	_show_message("JET SKI RACING 3D\nChoisis ta course !")
 
 func _process(delta: float) -> void:
-	if finished:
+	if finished or race_paused:
 		return
-	if started:
+	if started and countdown > 0.0:
+		countdown = maxf(0.0, countdown - delta)
+		if countdown > 0.0:
+			_show_message(str(ceili(countdown)))
+		else:
+			_show_message("GO !")
+	elif started:
 		race_time += delta
 	_update_player(delta)
 	_update_camera(delta)
@@ -271,6 +280,17 @@ func _build_hud() -> void:
 	_make_hold_button(root, "BRAKE", Vector2(-250, -118), "brake")
 	_make_hold_button(root, "ACCELERATE", Vector2(-130, -118), "throttle")
 	_build_start_menu(root)
+	pause_button = Button.new()
+	pause_button.text = "PAUSE"
+	pause_button.anchor_left = 1.0
+	pause_button.anchor_right = 1.0
+	pause_button.offset_left = -270
+	pause_button.offset_right = -154
+	pause_button.offset_top = 20
+	pause_button.offset_bottom = 66
+	pause_button.add_theme_font_size_override("font_size", 18)
+	pause_button.pressed.connect(_toggle_pause)
+	root.add_child(pause_button)
 	var restart_button := Button.new()
 	restart_button.text = "RESTART"
 	restart_button.anchor_left = 1.0
@@ -348,10 +368,23 @@ func _update_difficulty_label() -> void:
 func _start_race() -> void:
 	menu_open = false
 	started = true
+	race_paused = false
+	countdown = 3.0
+	if is_instance_valid(pause_button):
+		pause_button.text = "PAUSE"
 	if is_instance_valid(menu_layer):
 		menu_layer.visible = false
-	_show_message("GO !")
+	_show_message("3")
 	speed = 0.0
+
+func _toggle_pause() -> void:
+	if not started or finished or menu_open:
+		return
+	race_paused = not race_paused
+	if is_instance_valid(pause_button):
+		pause_button.text = "REPRENDRE" if race_paused else "PAUSE"
+	_show_message("PAUSE" if race_paused else "REPRISE !")
+
 func _make_hold_button(root: Control, caption: String, offset: Vector2, action: String) -> void:
 	var button := Button.new()
 	button.text = caption
@@ -395,6 +428,10 @@ func _restart_race() -> void:
 	speed = 0.0
 	steer = 0.0
 	race_time = 0.0
+	countdown = 0.0
+	race_paused = false
+	if is_instance_valid(pause_button):
+		pause_button.text = "PAUSE"
 	started = false
 	finished = false
 	menu_open = true
