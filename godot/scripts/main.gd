@@ -222,6 +222,7 @@ func _update_player(delta: float) -> void:
 	else:
 		speed = move_toward(speed, 0.0, DRAG * delta)
 
+	var previous_position := rider.position
 	rider.position.x = clampf(rider.position.x + steer * speed * 0.075 * delta, -25.0, 25.0)
 	rider.position.z -= speed * delta * 0.52
 	rider.position.y = 0.3 + sin(race_time * 8.0) * 0.045 * clampf(speed / MAX_SPEED, 0.0, 1.0)
@@ -231,20 +232,29 @@ func _update_player(delta: float) -> void:
 	for obstacle in obstacle_data:
 		if not obstacle["cleared"]:
 			var obstacle_pos: Vector3 = obstacle["position"]
-			if absf(rider.position.z - obstacle_pos.z) < maxf(1.0, speed * delta * 0.55) and absf(rider.position.x - obstacle_pos.x) < 2.8:
+			var crossed_obstacle := previous_position.z >= obstacle_pos.z and rider.position.z <= obstacle_pos.z
+			if crossed_obstacle:
+				var travel_z := previous_position.z - rider.position.z
+				var cross_ratio := 0.0 if travel_z <= 0.001 else (previous_position.z - obstacle_pos.z) / travel_z
+				var cross_x := lerpf(previous_position.x, rider.position.x, cross_ratio)
 				obstacle["cleared"] = true
-				collisions += 1
-				speed *= 0.35
-				_show_message("BOUÉE HEURTÉE !\nVitesse réduite !")
+				if absf(cross_x - obstacle_pos.x) < 2.8:
+					collisions += 1
+					speed *= 0.35
+					_show_message("BOUÉE HEURTÉE !\\nVitesse réduite !")
 
 	for gate in gate_nodes:
-		if gate.visible and rider.position.z < gate.position.z:
+		var crossed_gate := previous_position.z >= gate.position.z and rider.position.z <= gate.position.z
+		if gate.visible and crossed_gate:
 			gate.visible = false
-			if absf(rider.position.x - gate.position.x) <= 10.5:
+			var gate_travel_z := previous_position.z - rider.position.z
+			var gate_ratio := 0.0 if gate_travel_z <= 0.001 else (previous_position.z - gate.position.z) / gate_travel_z
+			var gate_cross_x := lerpf(previous_position.x, rider.position.x, gate_ratio)
+			if absf(gate_cross_x - gate.position.x) <= 10.5:
 				gates_passed += 1
 			else:
 				gates_missed += 1
-				_show_message("PORTE MANQUÉE !\nReviens au centre !")
+				_show_message("PORTE MANQUÉE !\\nReviens au centre !")
 			if gates_passed + gates_missed >= GATE_COUNT:
 				finished = true
 				speed = 0.0
