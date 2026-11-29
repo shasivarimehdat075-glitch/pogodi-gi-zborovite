@@ -644,7 +644,25 @@ func _layout_hud(root: Control) -> void:
 		hud_label.add_theme_font_size_override("font_size", 15 if compact else 22)
 	var title_label := root.get_node_or_null("Title") as Label
 	if title_label != null:
+		title_label.text = "SM GAMES 3D" if compact else "SM GAMES  |  JET SKI RACING 3D"
+		title_label.position = Vector2(16, 10) if compact else Vector2(28, 18)
 		title_label.add_theme_font_size_override("font_size", 17 if compact else 24)
+	if is_instance_valid(hud_label):
+		hud_label.position = Vector2(16, 48) if compact else Vector2(30, 62)
+	if is_instance_valid(time_label):
+		time_label.position = Vector2(16, 76) if compact else Vector2(30, 96)
+		time_label.add_theme_font_size_override("font_size", 15 if compact else 18)
+	if is_instance_valid(best_time_label):
+		best_time_label.position = Vector2(16, 100) if compact else Vector2(30, 122)
+		best_time_label.add_theme_font_size_override("font_size", 13 if compact else 16)
+	if is_instance_valid(nitro_status_label):
+		nitro_status_label.position = Vector2(160, 100) if compact else Vector2(270, 122)
+		nitro_status_label.add_theme_font_size_override("font_size", 13 if compact else 16)
+	if is_instance_valid(progress_label):
+		progress_label.position = Vector2(16, 124) if compact else Vector2(30, 150)
+		progress_label.add_theme_font_size_override("font_size", 12 if compact else 15)
+	if is_instance_valid(progress_bar):
+		progress_bar.position = Vector2(16, 146) if compact else Vector2(30, 175)
 	if is_instance_valid(progress_bar):
 		progress_bar.size.x = minf(360.0, maxf(180.0, screen_width - 60.0))
 	if is_instance_valid(pause_button):
