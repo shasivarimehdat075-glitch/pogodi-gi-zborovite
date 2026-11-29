@@ -370,7 +370,15 @@ func _build_player() -> void:
 	_add_box(rider, Vector3(0, 1.12, -0.39), Vector3(0.48, 0.12, 0.08), Color(1.0, 0.72, 0.12))
 	_add_sphere(rider, Vector3(0, 1.61, -0.24), 0.29, Color(0.68, 0.39, 0.22))
 	_add_sphere(rider, Vector3(0, 1.72, -0.27), 0.36, Color(0.018, 0.055, 0.11))
-	_add_sphere(rider, Vector3(0, 1.69, -0.52), 0.19, Color(0.12, 0.68, 0.86))
+	var helmet_visor := _add_sphere(rider, Vector3(0, 1.69, -0.52), 0.19, Color(0.12, 0.68, 0.86))
+	var visor_material := StandardMaterial3D.new()
+	visor_material.albedo_color = Color(0.08, 0.62, 0.88)
+	visor_material.metallic = 0.48
+	visor_material.roughness = 0.16
+	visor_material.emission_enabled = true
+	visor_material.emission = Color(0.015, 0.18, 0.28)
+	visor_material.emission_energy_multiplier = 0.55
+	helmet_visor.material_override = visor_material
 	_add_box(rider, Vector3(0, 1.46, -0.23), Vector3(0.34, 0.055, 0.08), Color(0.025, 0.035, 0.05))
 	var left_arm := _add_capsule(rider, Vector3(-0.39, 1.22, -0.42), 0.105, 0.72, Color(0.96, 0.24, 0.045))
 	left_arm.rotation_degrees = Vector3(0, 0, -48)
