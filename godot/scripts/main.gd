@@ -16,6 +16,7 @@ var best_medal := 0
 var best_score := 0
 var best_gates := 0
 var best_nitros := 0
+var best_streak_record := 0
 var started := false
 var finished := false
 var gates_passed := 0
@@ -333,18 +334,21 @@ func _update_player(delta: float) -> void:
 				var score := int(round(float(base_score + streak_bonus + nitro_bonus) * difficulty_multiplier))
 				var new_gates_record := gates_passed > best_gates
 				var new_nitro_record := nitro_collected > best_nitros
+				var new_streak_record := best_streak > best_streak_record
 				if new_gates_record:
 					best_gates = gates_passed
-					_save_best_stats()
 				if new_nitro_record:
 					best_nitros = nitro_collected
+				if new_streak_record:
+					best_streak_record = best_streak
+				if new_gates_record or new_nitro_record or new_streak_record:
 					_save_best_stats()
 				var new_score_record := score > best_score
 				if new_score_record:
 					best_score = score
 					_save_best_score()
 				var score_record_text := "NOUVEAU RECORD DE SCORE !" if new_score_record else "MEILLEUR SCORE : %d" % best_score
-				var stats_record_text := "PORTES RECORD : %d   NITROS RECORD : %d" % [best_gates, best_nitros]
+				var stats_record_text := "PORTES RECORD : %d   NITROS RECORD : %d   SÉRIE : %d" % [best_gates, best_nitros, best_streak_record]
 				var difficulty_names := ["FACILE", "NORMAL", "DIFFICILE"]
 				var medal_text := "★★★  OR !"
 				var medal_rank := 3
@@ -623,6 +627,7 @@ func _load_best_time() -> void:
 	best_score = 0
 	best_gates = 0
 	best_nitros = 0
+	best_streak_record = 0
 	var config := ConfigFile.new()
 	if config.load("user://jet_ski_records.cfg") == OK:
 		var record_key := ["best_time_easy", "best_time_normal", "best_time_hard"][difficulty_index]
@@ -635,14 +640,18 @@ func _load_best_time() -> void:
 		best_gates = int(config.get_value("records", gates_key, 0))
 		var nitros_key := ["best_nitros_easy", "best_nitros_normal", "best_nitros_hard"][difficulty_index]
 		best_nitros = int(config.get_value("records", nitros_key, 0))
+		var streak_key := ["best_streak_easy", "best_streak_normal", "best_streak_hard"][difficulty_index]
+		best_streak_record = int(config.get_value("records", streak_key, 0))
 
 func _save_best_stats() -> void:
 	var config := ConfigFile.new()
 	config.load("user://jet_ski_records.cfg")
 	var gates_key := ["best_gates_easy", "best_gates_normal", "best_gates_hard"][difficulty_index]
 	var nitros_key := ["best_nitros_easy", "best_nitros_normal", "best_nitros_hard"][difficulty_index]
+	var streak_key := ["best_streak_easy", "best_streak_normal", "best_streak_hard"][difficulty_index]
 	config.set_value("records", gates_key, best_gates)
 	config.set_value("records", nitros_key, best_nitros)
+	config.set_value("records", streak_key, best_streak_record)
 	var error := config.save("user://jet_ski_records.cfg")
 	if error != OK:
 		push_warning("Impossible d'enregistrer les meilleurs statistiques.")
