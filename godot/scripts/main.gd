@@ -320,6 +320,24 @@ func _add_nitro_pickups() -> void:
 		core_material.emission = Color(0.48, 0.95, 1.0)
 		core_material.emission_energy_multiplier = 0.8
 		pickup_core.material_override = core_material
+		# Thin rotating halo gives the collectible a clear silhouette against the ocean.
+		var halo := MeshInstance3D.new()
+		var halo_mesh := TorusMesh.new()
+		halo_mesh.inner_radius = 0.94
+		halo_mesh.outer_radius = 1.04
+		halo_mesh.rings = 32
+		halo_mesh.ring_segments = 8
+		halo.mesh = halo_mesh
+		var halo_material := StandardMaterial3D.new()
+		halo_material.albedo_color = Color(0.12, 0.9, 1.0)
+		halo_material.metallic = 0.35
+		halo_material.roughness = 0.2
+		halo_material.emission_enabled = true
+		halo_material.emission = Color(0.0, 0.68, 1.0)
+		halo_material.emission_energy_multiplier = 1.1
+		halo.material_override = halo_material
+		halo.rotation.x = deg_to_rad(18.0)
+		pickup.add_child(halo)
 		nitro_nodes.append(pickup)
 		nitro_data.append({"position": pickup.position, "collected": false})
 
