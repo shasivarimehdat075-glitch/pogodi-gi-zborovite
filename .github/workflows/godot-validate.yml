@@ -1,0 +1,27 @@
+name: Validate Godot 3D project
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - sm-games-3d-migration
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.3
+        run: |
+          curl -L --fail --output godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip godot.zip
+          chmod +x Godot_v4.3-stable_linux.x86_64
+
+      - name: Import project and validate scripts
+        run: |
+          ./Godot_v4.3-stable_linux.x86_64 --headless --editor --path godot --quit
