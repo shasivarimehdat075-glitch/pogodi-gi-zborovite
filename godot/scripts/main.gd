@@ -213,7 +213,7 @@ func _add_island(x: float, z: float, scale: float) -> void:
 		var plant_z := z + sin(plant_angle) * 6.5 * scale
 		var coastal_plant := _add_sphere(self, Vector3(plant_x, 1.05 * scale, plant_z), 0.62 * scale, Color(0.12, 0.29, 0.10))
 		coastal_plant.scale = Vector3(1.0, 0.72, 1.35) * scale
-		coastal_plants.append(coastal_plant
+		coastal_plants.append(coastal_plant)
 
 	# Three palm trees per island, with curved trunks and individual fronds.
 	for p in range(3):
