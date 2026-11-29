@@ -1,0 +1,289 @@
+extends Node3D
+
+# First playable 3D prototype for SM GAMES 3D WORLD.
+# Mobile-friendly GL Compatibility renderer; all scenery is procedural.
+
+var rider: Node3D
+var camera: Camera3D
+var speed := 0.0
+var steer := 0.0
+var race_time := 0.0
+var started := false
+var finished := false
+var gates_passed := 0
+var gate_nodes: Array[Node3D] = []
+var hud_label: Label
+var time_label: Label
+var message_label: Label
+var left_down := false
+var right_down := false
+var throttle_down := false
+var brake_down := false
+
+const MAX_SPEED := 34.0
+const ACCEL := 18.0
+const DRAG := 5.0
+const GATE_COUNT := 10
+const GATE_SPACING := 38.0
+
+func _ready() -> void:
+	_build_world()
+	_build_player()
+	_build_camera()
+	_build_hud()
+	_show_message("JET SKI RACING 3D\nTap ACCELERATE to start!")
+
+func _process(delta: float) -> void:
+	if finished:
+		return
+	if started:
+		race_time += delta
+	_update_player(delta)
+	_update_camera(delta)
+	_update_hud()
+
+func _build_world() -> void:
+	var world_env := WorldEnvironment.new()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color(0.025, 0.12, 0.28)
+	sky_mat.sky_horizon_color = Color(0.18, 0.55, 0.78)
+	sky_mat.ground_bottom_color = Color(0.015, 0.08, 0.16)
+	sky_mat.ground_horizon_color = Color(0.08, 0.25, 0.34)
+	sky.sky_material = sky_mat
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.55, 0.72, 0.9)
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	world_env.environment = env
+	add_child(world_env)
+
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-48, -28, 0)
+	sun.light_energy = 1.35
+	sun.shadow_enabled = true
+	add_child(sun)
+
+	_add_box(self, Vector3(0, -1.1, -190), Vector3(180, 1.0, 520), Color(0.015, 0.28, 0.52), true)
+	_add_box(self, Vector3(-31, -0.45, -190), Vector3(1.1, 0.25, 520), Color(0.0, 0.85, 1.0))
+	_add_box(self, Vector3(31, -0.45, -190), Vector3(1.1, 0.25, 520), Color(0.0, 0.85, 1.0))
+
+	for i in range(12):
+		var z := -float(i) * 42.0
+		_add_island(-48.0 - float(i % 3) * 7.0, z - 20.0, 1.0 + float(i % 2) * 0.4)
+		_add_island(48.0 + float(i % 4) * 6.0, z - 4.0, 1.1)
+	_add_race_gates()
+
+func _add_island(x: float, z: float, scale: float) -> void:
+	var island := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 12.0 * scale
+	mesh.height = 5.0 * scale
+	island.mesh = mesh
+	island.position = Vector3(x, -0.3, z)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.12, 0.38, 0.22)
+	mat.roughness = 1.0
+	island.material_override = mat
+	add_child(island)
+	for p in range(3):
+		var trunk := _add_cylinder(self, Vector3(x + float(p - 1) * 5.0, 3.2, z + float(p % 2) * 4.0), 0.45, 6.5, Color(0.32, 0.18, 0.08))
+		trunk.rotation_degrees.z = -8.0
+		_add_sphere(self, Vector3(x + float(p - 1) * 5.0, 7.0, z + float(p % 2) * 4.0), 3.2, Color(0.08, 0.42, 0.19))
+
+func _add_race_gates() -> void:
+	for i in range(GATE_COUNT):
+		var gate := Node3D.new()
+		gate.position = Vector3(0, 0, -24.0 - float(i) * GATE_SPACING)
+		add_child(gate)
+		_add_cylinder(gate, Vector3(-12, 2.4, 0), 0.45, 4.8, Color(1.0, 0.25, 0.16))
+		_add_cylinder(gate, Vector3(12, 2.4, 0), 0.45, 4.8, Color(1.0, 0.25, 0.16))
+		_add_box(gate, Vector3(0, 4.7, 0), Vector3(24.0, 0.35, 0.5), Color(0.0, 0.88, 1.0))
+		gate_nodes.append(gate)
+
+func _build_player() -> void:
+	rider = Node3D.new()
+	rider.position = Vector3(0, 0.3, 8)
+	add_child(rider)
+	_add_box(rider, Vector3(0, 0.25, 0), Vector3(2.0, 0.75, 4.2), Color(0.96, 0.12, 0.22))
+	_add_box(rider, Vector3(0, 0.72, -0.35), Vector3(1.35, 0.18, 1.7), Color(0.05, 0.08, 0.14))
+	_add_box(rider, Vector3(0, 1.0, 0.75), Vector3(0.16, 0.65, 0.16), Color(0.85, 0.9, 1.0))
+	_add_box(rider, Vector3(0, 1.38, 0.75), Vector3(1.1, 0.12, 0.12), Color(0.85, 0.9, 1.0))
+	_add_sphere(rider, Vector3(0, 1.25, -0.15), 0.48, Color(0.02, 0.12, 0.22))
+	_add_box(rider, Vector3(0, 0.02, 1.5), Vector3(0.8, 0.08, 0.6), Color(0.0, 0.85, 1.0))
+
+func _build_camera() -> void:
+	camera = Camera3D.new()
+	camera.position = Vector3(0, 8, 17)
+	camera.rotation_degrees = Vector3(-18, 0, 0)
+	camera.current = true
+	add_child(camera)
+
+func _update_player(delta: float) -> void:
+	var input_steer := Input.get_axis("ui_left", "ui_right")
+	if left_down:
+		input_steer -= 1.0
+	if right_down:
+		input_steer += 1.0
+	input_steer = clampf(input_steer, -1.0, 1.0)
+	steer = move_toward(steer, input_steer, delta * 3.2)
+
+	var accelerating := Input.is_action_pressed("ui_up") or throttle_down
+	var braking := Input.is_action_pressed("ui_down") or brake_down
+	if accelerating:
+		started = true
+		speed = move_toward(speed, MAX_SPEED, ACCEL * delta)
+	elif braking:
+		speed = move_toward(speed, 0.0, ACCEL * 1.5 * delta)
+	else:
+		speed = move_toward(speed, 0.0, DRAG * delta)
+
+	rider.position.x = clampf(rider.position.x + steer * speed * 0.055 * delta, -25.0, 25.0)
+	rider.position.z -= speed * delta * 0.52
+	rider.rotation.z = lerpf(rider.rotation.z, -steer * 0.22, delta * 4.0)
+	rider.rotation.y = lerpf(rider.rotation.y, -steer * 0.12, delta * 3.0)
+
+	for gate in gate_nodes:
+		if gate.visible and rider.position.z < gate.position.z:
+			gate.visible = false
+			gates_passed += 1
+			if gates_passed >= GATE_COUNT:
+				finished = true
+				speed = 0.0
+				_show_message("FINISH!\nCourse terminée !")
+
+	if started and not finished and message_label.visible:
+		message_label.visible = false
+
+func _update_camera(delta: float) -> void:
+	var target := rider.global_position + Vector3(0, 7.5, 16.5)
+	camera.global_position = camera.global_position.lerp(target, minf(delta * 3.5, 1.0))
+	camera.look_at(rider.global_position + Vector3(0, 1.2, -7), Vector3.UP)
+
+func _build_hud() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(root)
+
+	var title := Label.new()
+	title.text = "SM GAMES  |  JET SKI RACING 3D"
+	title.position = Vector2(28, 18)
+	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_color_override("font_color", Color(0.3, 0.92, 1.0))
+	root.add_child(title)
+
+	hud_label = Label.new()
+	hud_label.position = Vector2(30, 62)
+	hud_label.add_theme_font_size_override("font_size", 22)
+	hud_label.add_theme_color_override("font_color", Color.WHITE)
+	root.add_child(hud_label)
+
+	time_label = Label.new()
+	time_label.position = Vector2(30, 96)
+	time_label.add_theme_font_size_override("font_size", 18)
+	time_label.add_theme_color_override("font_color", Color(0.82, 0.9, 1.0))
+	root.add_child(time_label)
+
+	message_label = Label.new()
+	message_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	message_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	message_label.add_theme_font_size_override("font_size", 34)
+	message_label.add_theme_color_override("font_color", Color(0.3, 0.94, 1.0))
+	root.add_child(message_label)
+
+	_make_hold_button(root, "◀", Vector2(28, -118), "left")
+	_make_hold_button(root, "▶", Vector2(138, -118), "right")
+	_make_hold_button(root, "BRAKE", Vector2(-250, -118), "brake")
+	_make_hold_button(root, "ACCELERATE", Vector2(-130, -118), "throttle")
+
+func _make_hold_button(root: Control, caption: String, offset: Vector2, action: String) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(104, 76)
+	button.anchor_left = 0.0 if offset.x >= 0 else 1.0
+	button.anchor_right = button.anchor_left
+	button.anchor_top = 1.0
+	button.anchor_bottom = 1.0
+	button.offset_left = offset.x
+	button.offset_right = offset.x + 104
+	button.offset_top = offset.y
+	button.offset_bottom = offset.y + 76
+	button.add_theme_font_size_override("font_size", 17)
+	button.add_theme_color_override("font_color", Color.WHITE)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.03, 0.12, 0.24, 0.88)
+	style.border_color = Color(0.0, 0.8, 1.0, 0.95)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(16)
+	button.add_theme_stylebox_override("normal", style)
+	button.add_theme_stylebox_override("hover", style)
+	button.add_theme_stylebox_override("pressed", style)
+	button.button_down.connect(func(): _set_control(action, true))
+	button.button_up.connect(func(): _set_control(action, false))
+	root.add_child(button)
+
+func _set_control(action: String, value: bool) -> void:
+	match action:
+		"left": left_down = value
+		"right": right_down = value
+		"throttle": throttle_down = value
+		"brake": brake_down = value
+
+func _update_hud() -> void:
+	if is_instance_valid(hud_label):
+		hud_label.text = "SPEED  %03d km/h     GATES  %02d / %02d" % [int(speed * 4.2), gates_passed, GATE_COUNT]
+	if is_instance_valid(time_label):
+		time_label.text = "TIME  %05.1f s" % race_time
+
+func _show_message(text_value: String) -> void:
+	if is_instance_valid(message_label):
+		message_label.text = text_value
+		message_label.visible = true
+
+func _add_box(parent: Node, pos: Vector3, size: Vector3, color: Color, _static_body := false) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	instance.mesh = mesh
+	instance.position = pos
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.metallic = 0.18
+	mat.roughness = 0.34
+	instance.material_override = mat
+	parent.add_child(instance)
+	return instance
+
+func _add_cylinder(parent: Node, pos: Vector3, radius: float, height: float, color: Color) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = height
+	instance.mesh = mesh
+	instance.position = pos
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.metallic = 0.12
+	instance.material_override = mat
+	parent.add_child(instance)
+	return instance
+
+func _add_sphere(parent: Node, pos: Vector3, radius: float, color: Color) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 2.0
+	instance.mesh = mesh
+	instance.position = pos
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.48
+	instance.material_override = mat
+	parent.add_child(instance)
+	return instance
