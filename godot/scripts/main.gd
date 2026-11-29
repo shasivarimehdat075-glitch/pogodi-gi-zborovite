@@ -8,6 +8,7 @@ var camera: Camera3D
 var speed := 0.0
 var steer := 0.0
 var race_time := 0.0
+var best_time := 0.0
 var started := false
 var finished := false
 var gates_passed := 0
