@@ -15,6 +15,7 @@ var gates_passed := 0
 var gates_missed := 0
 var gate_nodes: Array[Node3D] = []
 var obstacle_data: Array[Dictionary] = []
+var buoy_nodes: Array[Node3D] = []
 var collisions := 0
 var menu_open := true
 var difficulty_index := 1
@@ -60,6 +61,7 @@ func _process(delta: float) -> void:
 	elif started:
 		race_time += delta
 		_update_player(delta)
+	_update_buoys()
 	_update_camera(delta)
 	_update_hud()
 
@@ -141,8 +143,12 @@ func _add_obstacles() -> void:
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var x := side * 16.0
 		var z := -43.0 - float(i) * 43.0
-		_add_sphere(self, Vector3(x, 0.45, z), 1.15, Color(1.0, 0.48, 0.04))
-		_add_cylinder(self, Vector3(x, 1.55, z), 0.16, 1.5, Color(1.0, 0.88, 0.3))
+		var buoy := Node3D.new()
+		buoy.position = Vector3(x, 0.0, z)
+		add_child(buoy)
+		_add_sphere(buoy, Vector3(0, 0.45, 0), 1.15, Color(1.0, 0.48, 0.04))
+		_add_cylinder(buoy, Vector3(0, 1.55, 0), 0.16, 1.5, Color(1.0, 0.88, 0.3))
+		buoy_nodes.append(buoy)
 		obstacle_data.append({"position": Vector3(x, 0.0, z), "cleared": false})
 
 func _build_player() -> void:
@@ -213,6 +219,7 @@ func _update_player(delta: float) -> void:
 
 	rider.position.x = clampf(rider.position.x + steer * speed * 0.055 * delta, -25.0, 25.0)
 	rider.position.z -= speed * delta * 0.52
+	rider.position.y = 0.3 + sin(race_time * 8.0) * 0.045 * clampf(speed / MAX_SPEED, 0.0, 1.0)
 	rider.rotation.z = lerpf(rider.rotation.z, -steer * 0.22, delta * 4.0)
 	rider.rotation.y = lerpf(rider.rotation.y, -steer * 0.12, delta * 3.0)
 
@@ -246,6 +253,13 @@ func _update_player(delta: float) -> void:
 
 	if started and not finished and message_label.visible:
 		message_label.visible = false
+
+func _update_buoys() -> void:
+	var wave_time := float(Time.get_ticks_msec()) * 0.001
+	for i in range(buoy_nodes.size()):
+		var buoy := buoy_nodes[i]
+		buoy.position.y = 0.12 + sin(wave_time * 1.8 + float(i) * 0.9) * 0.16
+		buoy.rotation.y = sin(wave_time + float(i)) * 0.08
 
 func _update_camera(delta: float) -> void:
 	var target := rider.global_position + Vector3(0, 7.5, 16.5)
@@ -478,6 +492,10 @@ func _save_best_time() -> void:
 func _restart_race() -> void:
 	speed = 0.0
 	steer = 0.0
+	left_down = false
+	right_down = false
+	throttle_down = false
+	brake_down = false
 	race_time = 0.0
 	countdown = 0.0
 	race_paused = false
