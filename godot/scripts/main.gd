@@ -987,13 +987,13 @@ func _update_hud() -> void:
 		if compact_hud:
 			hud_label.text = "VIT. %03d  PORTES %02d/%02d  RATÉES %02d  CHOCS %02d" % [int(speed * 4.2), gates_passed, GATE_COUNT, gates_missed, collisions]
 		else:
-			hud_label.text = "SPEED  %03d km/h     GATES  %02d / %02d     MISSED  %02d     HITS  %02d     STREAK  x%02d     NITRO  %d" % [int(speed * 4.2), gates_passed, GATE_COUNT, gates_missed, collisions, clean_streak, nitro_collected]
+			hud_label.text = "VITESSE  %03d km/h     PORTES  %02d / %02d     RATÉES  %02d     CHOCS  %02d     SÉRIE  x%02d     NITRO  %d" % [int(speed * 4.2), gates_passed, GATE_COUNT, gates_missed, collisions, clean_streak, nitro_collected]
 		var speed_color := Color(0.0, 0.95, 1.0) if nitro_time > 0.0 else Color(1.0, 0.72, 0.28) if speed >= MAX_SPEED * 0.9 else Color.WHITE
 		hud_label.add_theme_color_override("font_color", speed_color)
 	if is_instance_valid(time_label):
-		time_label.text = "TIME  %05.1f s" % race_time
+		time_label.text = "TEMPS  %05.1f s" % race_time
 	if is_instance_valid(best_time_label):
-		best_time_label.text = "BEST  --" if best_time <= 0.0 else "BEST  %05.1f s" % best_time
+		best_time_label.text = "RECORD  --" if best_time <= 0.0 else "RECORD  %05.1f s" % best_time
 	if is_instance_valid(nitro_status_label):
 		nitro_status_label.text = "NITRO  %.1f s" % nitro_time if nitro_time > 0.0 else "NITRO  PRÊT"
 		nitro_status_label.add_theme_color_override("font_color", Color(0.2, 1.0, 1.0) if nitro_time > 0.0 else Color(0.72, 0.82, 0.9))
@@ -1002,7 +1002,7 @@ func _update_hud() -> void:
 	if is_instance_valid(progress_label):
 		var medal_names := ["AUCUNE", "BRONZE", "ARGENT", "OR"]
 		var medal_name: String = medal_names[clampi(best_medal, 0, 3)]
-		progress_label.text = "COURSE  %02d/%02d   RECORD  %d PTS   MÉDAILLE  %s" % [gates_passed + gates_missed, GATE_COUNT, best_score, medal_name]
+		progress_label.text = "COURSE  %02d/%02d   SCORE  %d PTS   MÉDAILLE  %s" % [gates_passed + gates_missed, GATE_COUNT, best_score, medal_name]
 
 func _load_best_time() -> void:
 	best_time = 0.0
