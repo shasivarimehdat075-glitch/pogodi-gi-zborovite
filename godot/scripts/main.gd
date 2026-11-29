@@ -31,6 +31,7 @@ var difficulty_button: Button
 var hud_label: Label
 var time_label: Label
 var best_time_label: Label
+var nitro_status_label: Label
 var message_label: Label
 var left_down := false
 var right_down := false
@@ -332,6 +333,13 @@ func _update_buoys() -> void:
 		var buoy := buoy_nodes[i]
 		buoy.position.y = 0.12 + sin(wave_time * 1.8 + float(i) * 0.9) * 0.16
 		buoy.rotation.y = sin(wave_time + float(i)) * 0.08
+	for i in range(nitro_nodes.size()):
+		var pickup := nitro_nodes[i]
+		var phase := wave_time * 2.4 + float(i) * 1.7
+		pickup.position.y = 1.5 + sin(phase) * 0.28
+		pickup.rotation.y = wave_time * 1.4 + float(i)
+		var pulse := 1.0 + sin(phase * 1.5) * 0.1
+		pickup.scale = Vector3.ONE * pulse
 
 func _update_camera(delta: float) -> void:
 	var target := rider.global_position + Vector3(0, 7.5, 16.5)
@@ -378,6 +386,12 @@ func _build_hud() -> void:
 	best_time_label.add_theme_font_size_override("font_size", 16)
 	best_time_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.28))
 	root.add_child(best_time_label)
+
+	nitro_status_label = Label.new()
+	nitro_status_label.position = Vector2(270, 122)
+	nitro_status_label.add_theme_font_size_override("font_size", 16)
+	nitro_status_label.add_theme_color_override("font_color", Color(0.0, 0.92, 1.0))
+	root.add_child(nitro_status_label)
 
 	progress_label = Label.new()
 	progress_label.position = Vector2(30, 150)
@@ -555,6 +569,9 @@ func _update_hud() -> void:
 		time_label.text = "TIME  %05.1f s" % race_time
 	if is_instance_valid(best_time_label):
 		best_time_label.text = "BEST  --" if best_time <= 0.0 else "BEST  %05.1f s" % best_time
+	if is_instance_valid(nitro_status_label):
+		nitro_status_label.text = "NITRO  %.1f s" % nitro_time if nitro_time > 0.0 else "NITRO  PRÊT"
+		nitro_status_label.add_theme_color_override("font_color", Color(0.2, 1.0, 1.0) if nitro_time > 0.0 else Color(0.72, 0.82, 0.9))
 	if is_instance_valid(progress_bar):
 		progress_bar.value = gates_passed + gates_missed
 	if is_instance_valid(progress_label):
