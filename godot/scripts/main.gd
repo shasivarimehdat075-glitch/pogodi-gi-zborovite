@@ -303,8 +303,23 @@ func _add_nitro_pickups() -> void:
 		var pickup := Node3D.new()
 		pickup.position = Vector3(x, 1.5, z)
 		add_child(pickup)
-		_add_sphere(pickup, Vector3.ZERO, 0.85, Color(0.0, 0.95, 1.0))
-		_add_sphere(pickup, Vector3(0, 0, 0), 0.38, Color(0.92, 1.0, 1.0))
+		# Bright emissive shell makes the nitro collectible readable at racing speed.
+		var pickup_shell := _add_sphere(pickup, Vector3.ZERO, 0.85, Color(0.0, 0.95, 1.0))
+		var shell_material := StandardMaterial3D.new()
+		shell_material.albedo_color = Color(0.0, 0.82, 1.0)
+		shell_material.metallic = 0.28
+		shell_material.roughness = 0.18
+		shell_material.emission_enabled = true
+		shell_material.emission = Color(0.0, 0.72, 1.0)
+		shell_material.emission_energy_multiplier = 1.35
+		pickup_shell.material_override = shell_material
+		var pickup_core := _add_sphere(pickup, Vector3(0, 0, 0), 0.38, Color(0.92, 1.0, 1.0))
+		var core_material := StandardMaterial3D.new()
+		core_material.albedo_color = Color(0.92, 1.0, 1.0)
+		core_material.emission_enabled = true
+		core_material.emission = Color(0.48, 0.95, 1.0)
+		core_material.emission_energy_multiplier = 0.8
+		pickup_core.material_override = core_material
 		nitro_nodes.append(pickup)
 		nitro_data.append({"position": pickup.position, "collected": false})
 
