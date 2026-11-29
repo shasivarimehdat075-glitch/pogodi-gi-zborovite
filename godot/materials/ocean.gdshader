@@ -29,12 +29,16 @@ void fragment() {
 	float ripple_b = sin(world_position.x * -0.8 + world_position.z * 1.15 - TIME * 1.4);
 	float fine_ripples = (ripple_a * 0.5 + ripple_b * 0.5) * 0.018;
 	float foam_lines = smoothstep(0.82, 0.98, sin(world_position.x * 0.48 + world_position.z * 0.22 + TIME * 1.7 + wave_value * 2.0));
+	float crest_foam = smoothstep(0.62, 0.94, wave_value) * smoothstep(0.15, 0.65, ripple_a * 0.5 + 0.5);
 	vec3 water = mix(deep_color.rgb, mid_color.rgb, clamp(wave_value * 0.75 + 0.42, 0.0, 1.0));
 	water = mix(water, crest_color.rgb, crest * 0.42);
 	water += fine_ripples;
 	water = mix(water, vec3(0.48, 0.82, 0.91), foam_lines * 0.12);
+	water = mix(water, vec3(0.72, 0.91, 0.96), crest_foam * 0.10);
+	float fresnel = pow(1.0 - max(dot(normalize(NORMAL), normalize(VIEW)), 0.0), 3.0);
+	water = mix(water, vec3(0.38, 0.72, 0.84), fresnel * 0.22);
 	ALBEDO = water;
-	METALLIC = 0.08;
-	ROUGHNESS = 0.18 - crest * 0.035;
-	SPECULAR = 0.72;
+	METALLIC = 0.10;
+	ROUGHNESS = 0.16 - crest * 0.035;
+	SPECULAR = 0.78;
 }
