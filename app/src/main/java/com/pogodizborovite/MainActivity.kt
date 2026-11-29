@@ -1709,8 +1709,10 @@ Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
    Button(onClick={board=List(18){List(10){0}};tetrisScore=0;tetrisOver=false;spawn()}){Text(if(selectedLanguage=="fr")"Recommencer" else "Restart")}
    TextButton(onClick={selected=-1}){Text(uiText("back_categories",selectedLanguage))}
   }
+ } else if(selected in 4..16) {
+  ExtraGameScreen(gameId=selected,language=selectedLanguage,darkMode=darkMode,onBack={selected=-1})
  } else {
-  Text(when(selectedLanguage){"fr"->"Ce jeu arrive bientôt";"sq"->"Kjo lojë vjen së shpejti";"en"->"This game is coming soon";else->"Оваа игра доаѓа наскоро"},color=mainText,fontSize=20.sp)
+  Text(when(selectedLanguage){"fr"->"Jeu indisponible";"sq"->"Loja nuk është e disponueshme";"en"->"Game unavailable";else->"Играта не е достапна"},color=mainText,fontSize=20.sp)
   TextButton(onClick={selected=-1}){Text(uiText("back_categories",selectedLanguage))}
  }
  Text(uiText("tagline",selectedLanguage),color=secondaryText,fontSize=13.sp)
