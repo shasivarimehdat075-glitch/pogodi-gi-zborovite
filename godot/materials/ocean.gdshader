@@ -3,7 +3,7 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 
 uniform vec4 deep_color : source_color = vec4(0.005, 0.12, 0.25, 1.0);
 uniform vec4 shallow_color : source_color = vec4(0.02, 0.42, 0.62, 1.0);
-uniform float wave_height = 0.22;
+uniform float wave_height = 0.38;
 uniform float wave_speed = 1.4;
 uniform float wave_scale = 0.12;
 
