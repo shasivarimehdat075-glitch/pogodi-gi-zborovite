@@ -25,3 +25,7 @@ jobs:
       - name: Import project and validate scripts
         run: |
           ./Godot_v4.3-stable_linux.x86_64 --headless --editor --path godot --quit
+
+      - name: Run the main scene headlessly
+        run: |
+          ./Godot_v4.3-stable_linux.x86_64 --headless --path godot --quit-after 5
