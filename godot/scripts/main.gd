@@ -601,6 +601,8 @@ func _update_hud() -> void:
 		progress_label.text = "PROGRESSION  %02d / %02d PORTES" % [gates_passed + gates_missed, GATE_COUNT]
 
 func _load_best_time() -> void:
+	best_time = 0.0
+	best_medal = 0
 	var config := ConfigFile.new()
 	if config.load("user://jet_ski_records.cfg") == OK:
 		var record_key := ["best_time_easy", "best_time_normal", "best_time_hard"][difficulty_index]
