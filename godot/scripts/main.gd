@@ -8,6 +8,8 @@ var camera: Camera3D
 var wake_particles: GPUParticles3D
 var wake_process_material: ParticleProcessMaterial
 var wake_mesh_material: StandardMaterial3D
+var wake_foam_left: MeshInstance3D
+var wake_foam_right: MeshInstance3D
 var speed := 0.0
 var steer := 0.0
 var race_time := 0.0
@@ -376,6 +378,30 @@ func _build_player() -> void:
 	wake.draw_pass_1 = wake_mesh
 	rider.add_child(wake)
 
+	# Twin foam trails hug the water behind the hull and widen as speed builds.
+	var foam_material := StandardMaterial3D.new()
+	foam_material.albedo_color = Color(0.72, 0.94, 1.0, 0.42)
+	foam_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	foam_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	foam_material.no_depth_test = false
+	var foam_mesh := SphereMesh.new()
+	foam_mesh.radius = 1.0
+	foam_mesh.height = 1.0
+	wake_foam_left = MeshInstance3D.new()
+	wake_foam_left.name = "WakeFoamLeft"
+	wake_foam_left.mesh = foam_mesh
+	wake_foam_left.material_override = foam_material
+	wake_foam_left.position = Vector3(-0.48, -0.20, 2.15)
+	wake_foam_left.scale = Vector3(0.12, 0.025, 0.85)
+	rider.add_child(wake_foam_left)
+	wake_foam_right = MeshInstance3D.new()
+	wake_foam_right.name = "WakeFoamRight"
+	wake_foam_right.mesh = foam_mesh
+	wake_foam_right.material_override = foam_material.duplicate()
+	wake_foam_right.position = Vector3(0.48, -0.20, 2.15)
+	wake_foam_right.scale = Vector3(0.12, 0.025, 0.85)
+	rider.add_child(wake_foam_right)
+
 func _build_camera() -> void:
 	camera = Camera3D.new()
 	camera.position = Vector3(0, 8, 17)
@@ -544,6 +570,15 @@ func _update_camera(delta: float) -> void:
 			wake_process_material.color = Color(0.0, 0.95, 1.0, 0.9) if boosting else Color(0.55, 0.9, 1.0, 0.72)
 		if is_instance_valid(wake_mesh_material):
 			wake_mesh_material.albedo_color = Color(0.0, 0.95, 1.0, 0.85) if boosting else Color(0.5, 0.88, 1.0, 0.65)
+	var wake_strength := clampf(speed / MAX_SPEED, 0.0, 1.0)
+	var foam_width := lerpf(0.08, 0.30, wake_strength) * (1.18 if nitro_time > 0.0 else 1.0)
+	var foam_length := lerpf(0.55, 1.65, wake_strength)
+	if is_instance_valid(wake_foam_left):
+		wake_foam_left.visible = speed > 1.5
+		wake_foam_left.scale = Vector3(foam_width, 0.025, foam_length)
+	if is_instance_valid(wake_foam_right):
+		wake_foam_right.visible = speed > 1.5
+		wake_foam_right.scale = Vector3(foam_width, 0.025, foam_length)
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
