@@ -15,6 +15,10 @@ var gates_missed := 0
 var gate_nodes: Array[Node3D] = []
 var obstacle_data: Array[Dictionary] = []
 var collisions := 0
+var menu_open := true
+var difficulty_index := 1
+var menu_layer: Control
+var difficulty_button: Button
 var hud_label: Label
 var time_label: Label
 var message_label: Label
@@ -34,7 +38,7 @@ func _ready() -> void:
 	_build_player()
 	_build_camera()
 	_build_hud()
-	_show_message("JET SKI RACING 3D\nTap ACCELERATE to start!")
+	_show_message("JET SKI RACING 3D\nChoisis ta course !")
 
 func _process(delta: float) -> void:
 	if finished:
@@ -173,6 +177,8 @@ func _build_camera() -> void:
 	add_child(camera)
 
 func _update_player(delta: float) -> void:
+	if menu_open:
+		return
 	var input_steer := Input.get_axis("ui_left", "ui_right")
 	if left_down:
 		input_steer -= 1.0
@@ -183,9 +189,9 @@ func _update_player(delta: float) -> void:
 
 	var accelerating := Input.is_action_pressed("ui_up") or throttle_down
 	var braking := Input.is_action_pressed("ui_down") or brake_down
+	var difficulty_speed := [0.78, 1.0, 1.22][difficulty_index]
 	if accelerating:
-		started = true
-		speed = move_toward(speed, MAX_SPEED, ACCEL * delta)
+		speed = move_toward(speed, MAX_SPEED * difficulty_speed, ACCEL * delta * difficulty_speed)
 	elif braking:
 		speed = move_toward(speed, 0.0, ACCEL * 1.5 * delta)
 	else:
@@ -264,6 +270,7 @@ func _build_hud() -> void:
 	_make_hold_button(root, "▶", Vector2(138, -118), "right")
 	_make_hold_button(root, "BRAKE", Vector2(-250, -118), "brake")
 	_make_hold_button(root, "ACCELERATE", Vector2(-130, -118), "throttle")
+	_build_start_menu(root)
 	var restart_button := Button.new()
 	restart_button.text = "RESTART"
 	restart_button.anchor_left = 1.0
@@ -276,6 +283,75 @@ func _build_hud() -> void:
 	restart_button.pressed.connect(_restart_race)
 	root.add_child(restart_button)
 
+func _build_start_menu(root: Control) -> void:
+	menu_layer = Control.new()
+	menu_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(menu_layer)
+	var shade := ColorRect.new()
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color(0.005, 0.025, 0.07, 0.82)
+	menu_layer.add_child(shade)
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.position = Vector2(-250, -190)
+	panel.size = Vector2(500, 380)
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.015, 0.07, 0.14, 0.98)
+	panel_style.border_color = Color(0.0, 0.78, 1.0, 1.0)
+	panel_style.set_border_width_all(3)
+	panel_style.set_corner_radius_all(22)
+	panel.add_theme_stylebox_override("panel", panel_style)
+	menu_layer.add_child(panel)
+	var column := VBoxContainer.new()
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 18)
+	panel.add_child(column)
+	var heading := Label.new()
+	heading.text = "JET SKI RACING 3D"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 30)
+	heading.add_theme_color_override("font_color", Color(0.2, 0.9, 1.0))
+	column.add_child(heading)
+	var subtitle := Label.new()
+	subtitle.text = "SM GAMES 3D WORLD"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_font_size_override("font_size", 17)
+	column.add_child(subtitle)
+	difficulty_button = Button.new()
+	difficulty_button.custom_minimum_size = Vector2(300, 54)
+	difficulty_button.add_theme_font_size_override("font_size", 20)
+	difficulty_button.pressed.connect(_cycle_difficulty)
+	column.add_child(difficulty_button)
+	_update_difficulty_label()
+	var start_button := Button.new()
+	start_button.text = "START RACE"
+	start_button.custom_minimum_size = Vector2(300, 64)
+	start_button.add_theme_font_size_override("font_size", 24)
+	start_button.pressed.connect(_start_race)
+	column.add_child(start_button)
+	var hint := Label.new()
+	hint.text = "Passe entre les portes et évite les bouées"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.add_theme_font_size_override("font_size", 15)
+	column.add_child(hint)
+
+func _cycle_difficulty() -> void:
+	difficulty_index = (difficulty_index + 1) % 3
+	_update_difficulty_label()
+
+func _update_difficulty_label() -> void:
+	if not is_instance_valid(difficulty_button):
+		return
+	var names := ["FACILE", "NORMAL", "DIFFICILE"]
+	difficulty_button.text = "DIFFICULTÉ : " + names[difficulty_index]
+
+func _start_race() -> void:
+	menu_open = false
+	started = true
+	if is_instance_valid(menu_layer):
+		menu_layer.visible = false
+	_show_message("GO !")
+	speed = 0.0
 func _make_hold_button(root: Control, caption: String, offset: Vector2, action: String) -> void:
 	var button := Button.new()
 	button.text = caption
@@ -321,6 +397,7 @@ func _restart_race() -> void:
 	race_time = 0.0
 	started = false
 	finished = false
+	menu_open = true
 	gates_passed = 0
 	gates_missed = 0
 	collisions = 0
@@ -331,7 +408,10 @@ func _restart_race() -> void:
 	for gate in gate_nodes:
 		gate.visible = true
 	camera.position = Vector3(0, 8, 17)
-	_show_message("JET SKI RACING 3D\nTap ACCELERATE to start!")
+	if is_instance_valid(menu_layer):
+		menu_layer.visible = true
+	_update_difficulty_label()
+	_show_message("Choisis ta course !")
 	_update_hud()
 
 func _show_message(text_value: String) -> void:
