@@ -609,6 +609,8 @@ func _set_control(action: String, value: bool) -> void:
 func _update_hud() -> void:
 	if is_instance_valid(hud_label):
 		hud_label.text = "SPEED  %03d km/h     GATES  %02d / %02d     MISSED  %02d     HITS  %02d     STREAK  x%02d     NITRO  %d" % [int(speed * 4.2), gates_passed, GATE_COUNT, gates_missed, collisions, clean_streak, nitro_collected]
+		var speed_color := Color(0.0, 0.95, 1.0) if nitro_time > 0.0 else Color(1.0, 0.72, 0.28) if speed >= MAX_SPEED * 0.9 else Color.WHITE
+		hud_label.add_theme_color_override("font_color", speed_color)
 	if is_instance_valid(time_label):
 		time_label.text = "TIME  %05.1f s" % race_time
 	if is_instance_valid(best_time_label):
