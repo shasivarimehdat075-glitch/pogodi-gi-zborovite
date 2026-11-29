@@ -226,9 +226,19 @@ func _add_race_gates() -> void:
 		var gate_x := sin(float(i) * 0.85) * 5.5
 		gate.position = Vector3(gate_x, 0, -24.0 - float(i) * GATE_SPACING)
 		add_child(gate)
-		_add_cylinder(gate, Vector3(-12, 2.5, 0), 0.16, 5.0, Color(1.0, 0.25, 0.16))
-		_add_cylinder(gate, Vector3(12, 2.5, 0), 0.16, 5.0, Color(1.0, 0.25, 0.16))
-		_add_box(gate, Vector3(0, 5.0, 0), Vector3(24.0, 0.18, 0.22), Color(0.0, 0.78, 0.92))
+		var left_post := _add_cylinder(gate, Vector3(-12, 2.5, 0), 0.19, 5.0, Color(0.96, 0.20, 0.12))
+		var right_post := _add_cylinder(gate, Vector3(12, 2.5, 0), 0.19, 5.0, Color(0.96, 0.20, 0.12))
+		left_post.material_override.metallic = 0.22
+		right_post.material_override.metallic = 0.22
+		_add_cylinder(gate, Vector3(-12, 0.35, 0), 0.62, 0.34, Color(0.98, 0.42, 0.12))
+		_add_cylinder(gate, Vector3(12, 0.35, 0), 0.62, 0.34, Color(0.98, 0.42, 0.12))
+		_add_box(gate, Vector3(-12, 3.65, -0.01), Vector3(0.43, 0.20, 0.24), Color(1.0, 0.83, 0.20))
+		_add_box(gate, Vector3(12, 3.65, -0.01), Vector3(0.43, 0.20, 0.24), Color(1.0, 0.83, 0.20))
+		_add_box(gate, Vector3(0, 5.0, 0), Vector3(24.0, 0.24, 0.30), Color(0.0, 0.72, 0.90))
+		_add_box(gate, Vector3(0, 5.0, -0.18), Vector3(23.0, 0.07, 0.035), Color(0.62, 0.96, 1.0))
+		for marker in range(9):
+			var marker_x := -10.0 + float(marker) * 2.5
+			_add_sphere(gate, Vector3(marker_x, 5.18, 0.0), 0.12, Color(0.15, 0.94, 1.0))
 		gate_nodes.append(gate)
 
 func _add_obstacles() -> void:
@@ -631,8 +641,14 @@ func _build_start_menu(root: Control) -> void:
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.015, 0.07, 0.14, 0.98)
 	panel_style.border_color = Color(0.0, 0.78, 1.0, 1.0)
-	panel_style.set_border_width_all(3)
-	panel_style.set_corner_radius_all(22)
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(24)
+	panel_style.shadow_color = Color(0.0, 0.0, 0.0, 0.55)
+	panel_style.shadow_size = 18
+	panel_style.content_margin_left = 26
+	panel_style.content_margin_right = 26
+	panel_style.content_margin_top = 22
+	panel_style.content_margin_bottom = 22
 	panel.add_theme_stylebox_override("panel", panel_style)
 	menu_layer.add_child(panel)
 	var column := VBoxContainer.new()
@@ -652,14 +668,16 @@ func _build_start_menu(root: Control) -> void:
 	column.add_child(subtitle)
 	difficulty_button = Button.new()
 	difficulty_button.custom_minimum_size = Vector2(300, 54)
-	difficulty_button.add_theme_font_size_override("font_size", 20)
+	difficulty_button.add_theme_font_size_override("font_size", 18)
+	_style_hud_button(difficulty_button, Color(0.0, 0.82, 1.0))
 	difficulty_button.pressed.connect(_cycle_difficulty)
 	column.add_child(difficulty_button)
 	_update_difficulty_label()
 	var start_button := Button.new()
 	start_button.text = "START RACE"
 	start_button.custom_minimum_size = Vector2(300, 64)
-	start_button.add_theme_font_size_override("font_size", 24)
+	start_button.add_theme_font_size_override("font_size", 23)
+	_style_hud_button(start_button, Color(0.12, 0.92, 0.72))
 	start_button.pressed.connect(_start_race)
 	column.add_child(start_button)
 	var hint := Label.new()
