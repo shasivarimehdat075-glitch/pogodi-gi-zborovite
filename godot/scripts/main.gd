@@ -572,7 +572,8 @@ func _update_buoys() -> void:
 		pickup.scale = Vector3.ONE * pulse
 
 func _update_camera(delta: float) -> void:
-	var target := rider.global_position + Vector3(0, 5.8, 15.5)
+	var speed_bob := sin(race_time * 2.4) * 0.10 * clampf(speed / MAX_SPEED, 0.0, 1.0)
+	var target := rider.global_position + Vector3(0, 5.8 + speed_bob, 15.5)
 	camera.global_position = camera.global_position.lerp(target, minf(delta * 3.5, 1.0))
 	if camera_shake_time > 0.0:
 		camera_shake_time = maxf(0.0, camera_shake_time - delta)
@@ -665,6 +666,17 @@ func _build_hud() -> void:
 	progress_bar.max_value = GATE_COUNT
 	progress_bar.value = 0.0
 	progress_bar.show_percentage = true
+	progress_bar.custom_minimum_size = Vector2(360, 18)
+	var progress_fill := StyleBoxFlat.new()
+	progress_fill.bg_color = Color(0.0, 0.82, 1.0, 1.0)
+	progress_fill.set_corner_radius_all(9)
+	var progress_track := StyleBoxFlat.new()
+	progress_track.bg_color = Color(0.025, 0.09, 0.16, 0.88)
+	progress_track.set_corner_radius_all(9)
+	progress_bar.add_theme_stylebox_override("fill", progress_fill)
+	progress_bar.add_theme_stylebox_override("background", progress_track)
+	progress_bar.add_theme_color_override("font_color", Color.WHITE)
+	progress_bar.add_theme_font_size_override("font_size", 11)
 	root.add_child(progress_bar)
 
 	message_label = Label.new()
