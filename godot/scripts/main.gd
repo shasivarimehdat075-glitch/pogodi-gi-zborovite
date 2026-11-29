@@ -115,20 +115,20 @@ func _build_world() -> void:
 
 	var ocean := MeshInstance3D.new()
 	var ocean_mesh := PlaneMesh.new()
-	ocean_mesh.size = Vector2(180, 520)
+	ocean_mesh.size = Vector2(520, 2200)
 	# The vertex shader needs a dense grid to create real animated water waves.
-	ocean_mesh.subdivide_width = 96
-	ocean_mesh.subdivide_depth = 256
+	ocean_mesh.subdivide_width = 128
+	ocean_mesh.subdivide_depth = 384
 	ocean.mesh = ocean_mesh
-	ocean.position = Vector3(0, -0.58, -190)
+	ocean.position = Vector3(0, -0.58, -900)
 	var ocean_shader := load("res://materials/ocean.gdshader") as Shader
 	var ocean_material := ShaderMaterial.new()
 	ocean_material.shader = ocean_shader
 	ocean.material_override = ocean_material
 	ocean.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ocean)
-	_add_box(self, Vector3(-31, -0.45, -190), Vector3(1.1, 0.25, 520), Color(0.0, 0.85, 1.0))
-	_add_box(self, Vector3(31, -0.45, -190), Vector3(1.1, 0.25, 520), Color(0.0, 0.85, 1.0))
+	_add_box(self, Vector3(-31, -0.45, -900), Vector3(0.22, 0.12, 2200), Color(0.0, 0.58, 0.72))
+	_add_box(self, Vector3(31, -0.45, -900), Vector3(0.22, 0.12, 2200), Color(0.0, 0.58, 0.72))
 
 	for i in range(12):
 		var z := -float(i) * 42.0
@@ -161,9 +161,9 @@ func _add_race_gates() -> void:
 		var gate_x := sin(float(i) * 0.85) * 5.5
 		gate.position = Vector3(gate_x, 0, -24.0 - float(i) * GATE_SPACING)
 		add_child(gate)
-		_add_cylinder(gate, Vector3(-12, 2.4, 0), 0.45, 4.8, Color(1.0, 0.25, 0.16))
-		_add_cylinder(gate, Vector3(12, 2.4, 0), 0.45, 4.8, Color(1.0, 0.25, 0.16))
-		_add_box(gate, Vector3(0, 4.7, 0), Vector3(24.0, 0.35, 0.5), Color(0.0, 0.88, 1.0))
+		_add_cylinder(gate, Vector3(-12, 2.5, 0), 0.16, 5.0, Color(1.0, 0.25, 0.16))
+		_add_cylinder(gate, Vector3(12, 2.5, 0), 0.16, 5.0, Color(1.0, 0.25, 0.16))
+		_add_box(gate, Vector3(0, 5.0, 0), Vector3(24.0, 0.18, 0.22), Color(0.0, 0.78, 0.92))
 		gate_nodes.append(gate)
 
 func _add_obstacles() -> void:
