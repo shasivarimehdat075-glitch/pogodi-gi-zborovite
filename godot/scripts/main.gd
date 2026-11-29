@@ -268,8 +268,11 @@ func _update_player(delta: float) -> void:
 					best_time = race_time
 					_save_best_time()
 				var record_text := "NOUVEAU RECORD !" if new_record else "Record : %.1f s" % best_time
-				var score := maxi(0, gates_passed * 100 - gates_missed * 40 - collisions * 15)
-				_show_message("COURSE TERMINÉE !\n\nTEMPS : %.1f s\nPORTES : %d / %d\nMANQUÉES : %d   COLLISIONS : %d\nSCORE : %d POINTS\n\n%s\nAppuie sur RESTART." % [race_time, gates_passed, GATE_COUNT, gates_missed, collisions, score, record_text], 99999.0)
+				var base_score := maxi(0, gates_passed * 100 - gates_missed * 40 - collisions * 15)
+				var difficulty_multiplier := [0.8, 1.0, 1.25][difficulty_index]
+				var score := int(round(float(base_score) * difficulty_multiplier))
+				var difficulty_names := ["FACILE", "NORMAL", "DIFFICILE"]
+				_show_message("COURSE TERMINÉE !\\n\\nDIFFICULTÉ : %s\\nTEMPS : %.1f s\\nPORTES : %d / %d\\nMANQUÉES : %d   COLLISIONS : %d\\nSCORE : %d POINTS\\n\\n%s\\nAppuie sur RESTART." % [difficulty_names[difficulty_index], race_time, gates_passed, GATE_COUNT, gates_missed, collisions, score, record_text], 99999.0)
 
 
 func _update_buoys() -> void:
