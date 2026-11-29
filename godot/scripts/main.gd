@@ -447,7 +447,9 @@ func _build_start_menu(root: Control) -> void:
 
 func _cycle_difficulty() -> void:
 	difficulty_index = (difficulty_index + 1) % 3
+	_load_best_time()
 	_update_difficulty_label()
+	_update_hud()
 
 func _update_difficulty_label() -> void:
 	if not is_instance_valid(difficulty_button):
@@ -523,11 +525,15 @@ func _update_hud() -> void:
 func _load_best_time() -> void:
 	var config := ConfigFile.new()
 	if config.load("user://jet_ski_records.cfg") == OK:
-		best_time = float(config.get_value("records", "best_time", 0.0))
+		var record_key := ["best_time_easy", "best_time_normal", "best_time_hard"][difficulty_index]
+		best_time = float(config.get_value("records", record_key, config.get_value("records", "best_time", 0.0) if difficulty_index == 1 else 0.0))
 
 func _save_best_time() -> void:
 	var config := ConfigFile.new()
-	config.set_value("records", "best_time", best_time)
+	var record_key := ["best_time_easy", "best_time_normal", "best_time_hard"][difficulty_index]
+	config.set_value("records", record_key, best_time)
+	if difficulty_index == 1:
+		config.set_value("records", "best_time", best_time)
 	var error := config.save("user://jet_ski_records.cfg")
 	if error != OK:
 		push_warning("Impossible d'enregistrer le meilleur temps.")
