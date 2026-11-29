@@ -143,21 +143,57 @@ func _build_world() -> void:
 	_add_nitro_pickups()
 
 func _add_island(x: float, z: float, scale: float) -> void:
+	# Low sandy island base with a smaller green crown above the waterline.
+	var sand := MeshInstance3D.new()
+	var sand_mesh := SphereMesh.new()
+	sand_mesh.radius = 13.0 * scale
+	sand_mesh.height = 4.8 * scale
+	sand.mesh = sand_mesh
+	sand.scale = Vector3(1.0, 0.78, 0.82)
+	sand.position = Vector3(x, -0.55, z)
+	var sand_mat := StandardMaterial3D.new()
+	sand_mat.albedo_color = Color(0.78, 0.65, 0.39)
+	sand_mat.roughness = 1.0
+	sand.material_override = sand_mat
+	add_child(sand)
+
 	var island := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
-	mesh.radius = 12.0 * scale
+	mesh.radius = 11.0 * scale
 	mesh.height = 5.0 * scale
 	island.mesh = mesh
-	island.position = Vector3(x, -0.3, z)
+	island.scale = Vector3(1.0, 0.8, 0.86)
+	island.position = Vector3(x, 0.25, z)
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.12, 0.38, 0.22)
+	mat.albedo_color = Color(0.16, 0.39, 0.18)
 	mat.roughness = 1.0
 	island.material_override = mat
 	add_child(island)
+
+	# Three palm trees per island, with curved trunks and individual fronds.
 	for p in range(3):
-		var trunk := _add_cylinder(self, Vector3(x + float(p - 1) * 5.0, 3.2, z + float(p % 2) * 4.0), 0.45, 6.5, Color(0.32, 0.18, 0.08))
-		trunk.rotation_degrees.z = -8.0
-		_add_sphere(self, Vector3(x + float(p - 1) * 5.0, 7.0, z + float(p % 2) * 4.0), 3.2, Color(0.08, 0.42, 0.19))
+		var tree_x := x + float(p - 1) * 5.0 * scale
+		var tree_z := z + float(p % 2) * 4.0 * scale
+		var trunk := _add_cylinder(self, Vector3(tree_x, 3.0 * scale, tree_z), 0.22 * scale, 6.0 * scale, Color(0.38, 0.22, 0.10))
+		trunk.rotation_degrees.z = -10.0 + float(p) * 7.0
+		var crown := Vector3(tree_x - 0.7 * scale, 6.2 * scale, tree_z)
+		_add_sphere(self, crown, 0.55 * scale, Color(0.16, 0.34, 0.12))
+		for leaf in range(8):
+			var angle := TAU * float(leaf) / 8.0
+			var frond := MeshInstance3D.new()
+			var frond_mesh := SphereMesh.new()
+			frond_mesh.radius = 1.0
+			frond_mesh.height = 1.0
+			frond.mesh = frond_mesh
+			frond.scale = Vector3(0.22 * scale, 0.13 * scale, 2.6 * scale)
+			frond.position = crown + Vector3(cos(angle) * 1.15, -0.22 * scale, sin(angle) * 1.15)
+			frond.rotation.y = -angle
+			frond.rotation.x = -0.28
+			var leaf_mat := StandardMaterial3D.new()
+			leaf_mat.albedo_color = Color(0.08, 0.34 + float(leaf % 3) * 0.035, 0.15)
+			leaf_mat.roughness = 0.9
+			frond.material_override = leaf_mat
+			add_child(frond)
 
 func _add_race_gates() -> void:
 	for i in range(GATE_COUNT):
