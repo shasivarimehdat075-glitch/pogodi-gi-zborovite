@@ -1,0 +1,42 @@
+name: Build SM GAMES 3D WORLD Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - sm-games-3d-migration
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-android-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  android-debug:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    defaults:
+      run:
+        working-directory: godot
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Import Godot project
+        run: godot --headless --editor --path . --quit
+
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android Debug" build/SM-GAMES-3D-WORLD-debug.apk
+          test -s build/SM-GAMES-3D-WORLD-debug.apk
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SM-GAMES-3D-WORLD-Android-debug
+          path: godot/build/SM-GAMES-3D-WORLD-debug.apk
+          if-no-files-found: error
+          retention-days: 14
