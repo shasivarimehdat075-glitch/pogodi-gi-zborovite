@@ -39,3 +39,9 @@ This remains a prototype and still needs device testing, collision/physics refin
 - Renderer: Godot Compatibility (mobile)
 
 An Android export preset and export-template setup are still required before an APK can be generated. Do not use the legacy Android workflows in the repository for this Godot project; they build the separate original app.
+
+## Android export preset
+
+The repository now includes `export_presets.cfg` with an **Android Debug** preset for the package `com.shasivari.smgames3dworld`, version `0.1.0`, landscape mode, and ARM64 only. It writes to `build/SM-GAMES-3D-WORLD-debug.apk`.
+
+Before exporting, install the matching Godot 4.3 Android export templates and configure OpenJDK 17 plus the Android SDK in the Godot editor. The preset intentionally contains no private release keystore credentials. This preset has been added to the branch but an Android APK has not yet been built or tested on a device.
