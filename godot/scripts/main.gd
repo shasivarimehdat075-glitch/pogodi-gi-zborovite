@@ -580,6 +580,7 @@ func _update_camera(delta: float) -> void:
 		var shake_offset := Vector3(randf_range(-1.0, 1.0), randf_range(-0.65, 0.65), 0.0) * camera_shake_strength * shake_fade
 		camera.global_position += shake_offset
 	camera.look_at(rider.global_position + Vector3(0, 1.0, -12), Vector3.UP)
+	camera.rotation.z = lerpf(camera.rotation.z, -steer * 0.028, minf(delta * 2.4, 1.0))
 	var speed_ratio := clampf(speed / MAX_SPEED, 0.0, 1.0)
 	camera.fov = lerpf(68.0, 84.0, speed_ratio)
 	if is_instance_valid(wake_particles):
@@ -597,11 +598,17 @@ func _update_camera(delta: float) -> void:
 	var wake_strength := clampf(speed / MAX_SPEED, 0.0, 1.0)
 	var foam_width := lerpf(0.08, 0.30, wake_strength) * (1.18 if nitro_time > 0.0 else 1.0)
 	var foam_length := lerpf(0.55, 1.65, wake_strength)
+	var turn_spread := absf(steer) * 0.24
+	var foam_lift := sin(race_time * 9.0) * 0.018 * wake_strength
 	if is_instance_valid(wake_foam_left):
 		wake_foam_left.visible = speed > 1.5
+		wake_foam_left.position.x = -0.48 - (turn_spread if steer < 0.0 else turn_spread * 0.25)
+		wake_foam_left.position.y = -0.20 + foam_lift
 		wake_foam_left.scale = Vector3(foam_width, 0.025, foam_length)
 	if is_instance_valid(wake_foam_right):
 		wake_foam_right.visible = speed > 1.5
+		wake_foam_right.position.x = 0.48 + (turn_spread if steer > 0.0 else turn_spread * 0.25)
+		wake_foam_right.position.y = -0.20 - foam_lift
 		wake_foam_right.scale = Vector3(foam_width, 0.025, foam_length)
 
 func _build_hud() -> void:
