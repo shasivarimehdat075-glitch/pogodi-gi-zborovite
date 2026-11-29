@@ -35,6 +35,7 @@ var race_paused := false
 var pause_button: Button
 var progress_bar: ProgressBar
 var progress_label: Label
+var message_timer := 0.0
 
 const MAX_SPEED := 34.0
 const ACCEL := 18.0
@@ -53,6 +54,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if finished or race_paused:
 		return
+	if message_timer > 0.0:
+		message_timer = maxf(0.0, message_timer - delta)
+		if message_timer <= 0.0 and is_instance_valid(message_label):
+			message_label.visible = false
 	if started and countdown > 0.0:
 		countdown = maxf(0.0, countdown - delta)
 		if countdown > 0.0:
@@ -264,10 +269,8 @@ func _update_player(delta: float) -> void:
 					_save_best_time()
 				var record_text := "NOUVEAU RECORD !" if new_record else "Record : %.1f s" % best_time
 				var score := maxi(0, gates_passed * 100 - gates_missed * 40 - collisions * 15)
-				_show_message("COURSE TERMINÉE !\n\nTEMPS : %.1f s\nPORTES : %d / %d\nMANQUÉES : %d   COLLISIONS : %d\nSCORE : %d POINTS\n\n%s\nAppuie sur RESTART." % [race_time, gates_passed, GATE_COUNT, gates_missed, collisions, score, record_text])
+				_show_message("COURSE TERMINÉE !\n\nTEMPS : %.1f s\nPORTES : %d / %d\nMANQUÉES : %d   COLLISIONS : %d\nSCORE : %d POINTS\n\n%s\nAppuie sur RESTART." % [race_time, gates_passed, GATE_COUNT, gates_missed, collisions, score, record_text], 99999.0)
 
-	if started and not finished and message_label.visible:
-		message_label.visible = false
 
 func _update_buoys() -> void:
 	var wave_time := float(Time.get_ticks_msec()) * 0.001
@@ -539,10 +542,11 @@ func _restart_race() -> void:
 	_show_message("Choisis ta course !")
 	_update_hud()
 
-func _show_message(text_value: String) -> void:
+func _show_message(text_value: String, duration := 1.8) -> void:
 	if is_instance_valid(message_label):
 		message_label.text = text_value
 		message_label.visible = true
+		message_timer = duration
 
 func _add_box(parent: Node, pos: Vector3, size: Vector3, color: Color, _static_body := false) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
