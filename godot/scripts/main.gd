@@ -13,6 +13,7 @@ var steer := 0.0
 var race_time := 0.0
 var best_time := 0.0
 var best_medal := 0
+var best_score := 0
 var started := false
 var finished := false
 var gates_passed := 0
@@ -328,6 +329,11 @@ func _update_player(delta: float) -> void:
 				var streak_bonus := best_streak * 25
 				var nitro_bonus := nitro_collected * 30
 				var score := int(round(float(base_score + streak_bonus + nitro_bonus) * difficulty_multiplier))
+				var new_score_record := score > best_score
+				if new_score_record:
+					best_score = score
+					_save_best_score()
+				var score_record_text := "NOUVEAU RECORD DE SCORE !" if new_score_record else "MEILLEUR SCORE : %d" % best_score
 				var difficulty_names := ["FACILE", "NORMAL", "DIFFICILE"]
 				var medal_text := "★★★  OR !"
 				var medal_rank := 3
@@ -337,7 +343,7 @@ func _update_player(delta: float) -> void:
 				if medal_rank > best_medal:
 					best_medal = medal_rank
 					_save_best_medal()
-				_show_message("COURSE TERMINÉE !\\n%s\\n\\nDIFFICULTÉ : %s\\nTEMPS : %.1f s\\nPORTES : %d / %d\\nMANQUÉES : %d   COLLISIONS : %d\\nSCORE : %d POINTS\\nMEILLEURE SÉRIE : %d\\nBONUS SÉRIE : %d\\nNITROS : %d (+%d pts)\\n\\n%s\\nAppuie sur RESTART." % [medal_text, difficulty_names[difficulty_index], race_time, gates_passed, GATE_COUNT, gates_missed, collisions, score, best_streak, streak_bonus, nitro_collected, nitro_bonus, record_text], 99999.0)
+				_show_message("COURSE TERMINÉE !\\n%s\\n\\nDIFFICULTÉ : %s\\nTEMPS : %.1f s\\nPORTES : %d / %d\\nMANQUÉES : %d   COLLISIONS : %d\\nSCORE : %d POINTS\\nMEILLEURE SÉRIE : %d\\nBONUS SÉRIE : %d\\nNITROS : %d (+%d pts)\\n%s\\n%s\\nAppuie sur RESTART." % [medal_text, difficulty_names[difficulty_index], race_time, gates_passed, GATE_COUNT, gates_missed, collisions, score, best_streak, streak_bonus, nitro_collected, nitro_bonus, record_text, score_record_text], 99999.0)
 
 
 func _update_buoys() -> void:
@@ -603,12 +609,24 @@ func _update_hud() -> void:
 func _load_best_time() -> void:
 	best_time = 0.0
 	best_medal = 0
+	best_score = 0
 	var config := ConfigFile.new()
 	if config.load("user://jet_ski_records.cfg") == OK:
 		var record_key := ["best_time_easy", "best_time_normal", "best_time_hard"][difficulty_index]
 		best_time = float(config.get_value("records", record_key, config.get_value("records", "best_time", 0.0) if difficulty_index == 1 else 0.0))
 		var medal_key := ["best_medal_easy", "best_medal_normal", "best_medal_hard"][difficulty_index]
 		best_medal = int(config.get_value("records", medal_key, 0))
+		var score_key := ["best_score_easy", "best_score_normal", "best_score_hard"][difficulty_index]
+		best_score = int(config.get_value("records", score_key, 0))
+
+func _save_best_score() -> void:
+	var config := ConfigFile.new()
+	config.load("user://jet_ski_records.cfg")
+	var score_key := ["best_score_easy", "best_score_normal", "best_score_hard"][difficulty_index]
+	config.set_value("records", score_key, best_score)
+	var error := config.save("user://jet_ski_records.cfg")
+	if error != OK:
+		push_warning("Impossible d'enregistrer le meilleur score.")
 
 func _save_best_medal() -> void:
 	var config := ConfigFile.new()
