@@ -259,6 +259,8 @@ func _add_race_gates() -> void:
 		arch_mesh.rings = 64
 		arch_mesh.ring_segments = 12
 		arch.mesh = arch_mesh
+		# TorusMesh is horizontal by default; rotate it upright to form a race arch.
+		arch.rotation_degrees.x = 90.0
 		arch.position = Vector3(0, 8.0, 0)
 		var arch_material := StandardMaterial3D.new()
 		arch_material.albedo_color = Color(0.92, 0.96, 1.0)
@@ -274,12 +276,11 @@ func _add_race_gates() -> void:
 		for panel in range(10):
 			var angle := TAU * float(panel) / 10.0
 			var panel_mesh := MeshInstance3D.new()
-			var panel_shape := SphereMesh.new()
-			panel_shape.radius = 0.72
-			panel_shape.height = 0.72
+			var panel_shape := BoxMesh.new()
+			panel_shape.size = Vector3(1.25, 1.35, 0.30)
 			panel_mesh.mesh = panel_shape
-			panel_mesh.scale = Vector3(1.0, 1.0, 0.42)
 			panel_mesh.position = Vector3(cos(angle) * 7.72, 8.0 + sin(angle) * 7.72, -0.04)
+			panel_mesh.rotation.z = angle + PI * 0.5
 			var panel_material := StandardMaterial3D.new()
 			panel_material.albedo_color = Color(0.94, 0.055, 0.10) if panel % 2 == 0 else Color(0.98, 0.98, 1.0)
 			panel_material.roughness = 0.3
