@@ -4,7 +4,7 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 uniform vec4 deep_color : source_color = vec4(0.004, 0.075, 0.16, 1.0);
 uniform vec4 mid_color : source_color = vec4(0.008, 0.24, 0.39, 1.0);
 uniform vec4 crest_color : source_color = vec4(0.025, 0.48, 0.62, 1.0);
-uniform float wave_height = 0.38;
+uniform float wave_height = 0.24;
 uniform float wave_speed = 1.4;
 uniform float wave_scale = 0.12;
 
@@ -27,14 +27,14 @@ void fragment() {
 	float trough = smoothstep(-0.8, -0.15, -wave_value);
 	float ripple_a = sin(world_position.x * 1.7 + world_position.z * 0.34 + TIME * 2.0);
 	float ripple_b = sin(world_position.x * -0.8 + world_position.z * 1.15 - TIME * 1.4);
-	float fine_ripples = (ripple_a * 0.5 + ripple_b * 0.5) * 0.035;
+	float fine_ripples = (ripple_a * 0.5 + ripple_b * 0.5) * 0.018;
 	float foam_lines = smoothstep(0.82, 0.98, sin(world_position.x * 0.48 + world_position.z * 0.22 + TIME * 1.7 + wave_value * 2.0));
 	vec3 water = mix(deep_color.rgb, mid_color.rgb, clamp(wave_value * 0.75 + 0.42, 0.0, 1.0));
 	water = mix(water, crest_color.rgb, crest * 0.42);
 	water += fine_ripples;
-	water = mix(water, vec3(0.48, 0.82, 0.91), foam_lines * 0.22);
+	water = mix(water, vec3(0.48, 0.82, 0.91), foam_lines * 0.12);
 	ALBEDO = water;
-	METALLIC = 0.18;
-	ROUGHNESS = 0.24 - crest * 0.06;
-	SPECULAR = 0.82;
+	METALLIC = 0.08;
+	ROUGHNESS = 0.18 - crest * 0.035;
+	SPECULAR = 0.72;
 }
