@@ -67,7 +67,17 @@ func _build_world() -> void:
 	sun.shadow_enabled = true
 	add_child(sun)
 
-	_add_box(self, Vector3(0, -1.1, -190), Vector3(180, 1.0, 520), Color(0.015, 0.28, 0.52), true)
+	var ocean := MeshInstance3D.new()
+	var ocean_mesh := PlaneMesh.new()
+	ocean_mesh.size = Vector2(180, 520)
+	ocean.mesh = ocean_mesh
+	ocean.position = Vector3(0, -0.58, -190)
+	var ocean_shader := load("res://materials/ocean.gdshader") as Shader
+	var ocean_material := ShaderMaterial.new()
+	ocean_material.shader = ocean_shader
+	ocean.material_override = ocean_material
+	ocean.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(ocean)
 	_add_box(self, Vector3(-31, -0.45, -190), Vector3(1.1, 0.25, 520), Color(0.0, 0.85, 1.0))
 	_add_box(self, Vector3(31, -0.45, -190), Vector3(1.1, 0.25, 520), Color(0.0, 0.85, 1.0))
 
@@ -114,6 +124,33 @@ func _build_player() -> void:
 	_add_box(rider, Vector3(0, 1.38, 0.75), Vector3(1.1, 0.12, 0.12), Color(0.85, 0.9, 1.0))
 	_add_sphere(rider, Vector3(0, 1.25, -0.15), 0.48, Color(0.02, 0.12, 0.22))
 	_add_box(rider, Vector3(0, 0.02, 1.5), Vector3(0.8, 0.08, 0.6), Color(0.0, 0.85, 1.0))
+	var wake := GPUParticles3D.new()
+	wake.name = "WaterWake"
+	wake.position = Vector3(0, 0.05, 2.2)
+	wake.amount = 48
+	wake.lifetime = 0.65
+	wake.explosiveness = 0.0
+	wake.emitting = true
+	var wake_process := ParticleProcessMaterial.new()
+	wake_process.direction = Vector3(0, 0.15, 1)
+	wake_process.spread = 28.0
+	wake_process.initial_velocity_min = 1.0
+	wake_process.initial_velocity_max = 4.0
+	wake_process.gravity = Vector3(0, -1.8, 0)
+	wake_process.scale_min = 0.08
+	wake_process.scale_max = 0.28
+	wake_process.color = Color(0.55, 0.9, 1.0, 0.72)
+	wake.process_material = wake_process
+	var wake_mesh := SphereMesh.new()
+	wake_mesh.radius = 0.12
+	wake_mesh.height = 0.24
+	var wake_mat := StandardMaterial3D.new()
+	wake_mat.albedo_color = Color(0.5, 0.88, 1.0, 0.65)
+	wake_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	wake_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	wake_mesh.material = wake_mat
+	wake.draw_pass_1 = wake_mesh
+	rider.add_child(wake)
 
 func _build_camera() -> void:
 	camera = Camera3D.new()
