@@ -27,6 +27,7 @@ var gate_nodes: Array[Node3D] = []
 var obstacle_data: Array[Dictionary] = []
 var buoy_nodes: Array[Node3D] = []
 var buoy_beacons: Array[MeshInstance3D] = []
+var gate_lights: Array[MeshInstance3D] = []
 var nitro_data: Array[Dictionary] = []
 var nitro_nodes: Array[Node3D] = []
 var nitro_time := 0.0
@@ -241,7 +242,14 @@ func _add_race_gates() -> void:
 		_add_box(gate, Vector3(0, 5.0, -0.18), Vector3(23.0, 0.07, 0.035), Color(0.62, 0.96, 1.0))
 		for marker in range(9):
 			var marker_x := -10.0 + float(marker) * 2.5
-			_add_sphere(gate, Vector3(marker_x, 5.18, 0.0), 0.12, Color(0.15, 0.94, 1.0))
+			var gate_light := _add_sphere(gate, Vector3(marker_x, 5.18, 0.0), 0.12, Color(0.15, 0.94, 1.0))
+			var gate_light_material := StandardMaterial3D.new()
+			gate_light_material.albedo_color = Color(0.15, 0.94, 1.0)
+			gate_light_material.emission_enabled = true
+			gate_light_material.emission = Color(0.02, 0.72, 1.0)
+			gate_light_material.emission_energy_multiplier = 1.5
+			gate_light.material_override = gate_light_material
+			gate_lights.append(gate_light)
 		gate_nodes.append(gate)
 
 func _add_obstacles() -> void:
@@ -551,6 +559,10 @@ func _update_buoys() -> void:
 		if i < buoy_beacons.size():
 			var beacon_pulse := 1.0 + (sin(wave_time * 4.2 + float(i) * 1.3) + 1.0) * 0.18
 			buoy_beacons[i].scale = Vector3.ONE * beacon_pulse
+	for i in range(gate_lights.size()):
+		var gate_light := gate_lights[i]
+		var gate_pulse := 0.88 + (sin(wave_time * 3.2 + float(i) * 0.55) + 1.0) * 0.16
+		gate_light.scale = Vector3.ONE * gate_pulse
 	for i in range(nitro_nodes.size()):
 		var pickup := nitro_nodes[i]
 		var phase := wave_time * 2.4 + float(i) * 1.7
