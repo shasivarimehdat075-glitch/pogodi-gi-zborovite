@@ -29,6 +29,8 @@ var brake_down := false
 var countdown := 0.0
 var race_paused := false
 var pause_button: Button
+var progress_bar: ProgressBar
+var progress_label: Label
 
 const MAX_SPEED := 34.0
 const ACCEL := 18.0
@@ -267,6 +269,22 @@ func _build_hud() -> void:
 	time_label.add_theme_color_override("font_color", Color(0.82, 0.9, 1.0))
 	root.add_child(time_label)
 
+	progress_label = Label.new()
+	progress_label.position = Vector2(30, 126)
+	progress_label.text = "PROGRESSION DE LA COURSE"
+	progress_label.add_theme_font_size_override("font_size", 15)
+	progress_label.add_theme_color_override("font_color", Color(0.3, 0.92, 1.0))
+	root.add_child(progress_label)
+
+	progress_bar = ProgressBar.new()
+	progress_bar.position = Vector2(30, 151)
+	progress_bar.size = Vector2(360, 18)
+	progress_bar.min_value = 0.0
+	progress_bar.max_value = GATE_COUNT
+	progress_bar.value = 0.0
+	progress_bar.show_percentage = true
+	root.add_child(progress_bar)
+
 	message_label = Label.new()
 	message_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -423,6 +441,10 @@ func _update_hud() -> void:
 		hud_label.text = "SPEED  %03d km/h     GATES  %02d / %02d     MISSED  %02d     HITS  %02d" % [int(speed * 4.2), gates_passed, GATE_COUNT, gates_missed, collisions]
 	if is_instance_valid(time_label):
 		time_label.text = "TIME  %05.1f s" % race_time
+	if is_instance_valid(progress_bar):
+		progress_bar.value = gates_passed + gates_missed
+	if is_instance_valid(progress_label):
+		progress_label.text = "PROGRESSION  %02d / %02d PORTES" % [gates_passed + gates_missed, GATE_COUNT]
 
 func _restart_race() -> void:
 	speed = 0.0
