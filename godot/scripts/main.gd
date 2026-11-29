@@ -54,7 +54,7 @@ func _process(delta: float) -> void:
 			_show_message("GO !")
 	elif started:
 		race_time += delta
-	_update_player(delta)
+		_update_player(delta)
 	_update_camera(delta)
 	_update_hud()
 
