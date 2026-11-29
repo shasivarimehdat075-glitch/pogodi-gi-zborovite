@@ -28,9 +28,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          apt-get update
-          apt-get install -y --no-install-recommends curl
-          rm -rf /var/lib/apt/lists/*
+          command -v wget
           export ANDROID_HOME="${ANDROID_HOME:-/usr/lib/android-sdk}"
           export ANDROID_SDK_ROOT="$ANDROID_HOME"
           SDKMANAGER="$(find "$ANDROID_HOME" -type f -name sdkmanager | head -n 1)"
@@ -48,7 +46,7 @@ jobs:
           export/android/java_sdk_path = "$JAVA_HOME"
           EOF
           mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
-          curl -L --fail --retry 3 -o /tmp/godot-templates.tpz https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          wget -q --tries=3 -O /tmp/godot-templates.tpz https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
           unzip -j -o /tmp/godot-templates.tpz "templates/android_debug.apk" "templates/android_release.apk" "templates/android_source.zip" -d "$HOME/.local/share/godot/export_templates/4.3.stable"
           mkdir -p "$HOME/.android"
           keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" -noprompt
