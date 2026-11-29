@@ -116,6 +116,9 @@ func _build_world() -> void:
 	var ocean := MeshInstance3D.new()
 	var ocean_mesh := PlaneMesh.new()
 	ocean_mesh.size = Vector2(180, 520)
+	# The vertex shader needs a dense grid to create real animated water waves.
+	ocean_mesh.subdivide_width = 96
+	ocean_mesh.subdivide_depth = 256
 	ocean.mesh = ocean_mesh
 	ocean.position = Vector3(0, -0.58, -190)
 	var ocean_shader := load("res://materials/ocean.gdshader") as Shader
@@ -193,8 +196,22 @@ func _build_player() -> void:
 	rider = Node3D.new()
 	rider.position = Vector3(0, 0.3, 8)
 	add_child(rider)
-	_add_box(rider, Vector3(0, 0.25, 0), Vector3(2.0, 0.75, 4.2), Color(0.96, 0.12, 0.22))
-	_add_box(rider, Vector3(0, 0.72, -0.35), Vector3(1.35, 0.18, 1.7), Color(0.05, 0.08, 0.14))
+	# Rounded hull gives the craft a recognizable jet-ski silhouette instead of a block.
+	var hull := MeshInstance3D.new()
+	var hull_mesh := SphereMesh.new()
+	hull_mesh.radius = 1.0
+	hull_mesh.height = 1.0
+	hull.mesh = hull_mesh
+	hull.scale = Vector3(1.0, 0.38, 2.15)
+	hull.position = Vector3(0, 0.25, 0)
+	var hull_mat := StandardMaterial3D.new()
+	hull_mat.albedo_color = Color(0.96, 0.12, 0.22)
+	hull_mat.metallic = 0.28
+	hull_mat.roughness = 0.24
+	hull.material_override = hull_mat
+	rider.add_child(hull)
+	_add_box(rider, Vector3(0, 0.62, -0.35), Vector3(1.25, 0.16, 1.45), Color(0.035, 0.055, 0.09))
+	_add_box(rider, Vector3(0, 0.72, -0.35), Vector3(0.82, 0.12, 1.05), Color(0.12, 0.16, 0.22))
 	_add_box(rider, Vector3(0, 1.0, 0.75), Vector3(0.16, 0.65, 0.16), Color(0.85, 0.9, 1.0))
 	_add_box(rider, Vector3(0, 1.38, 0.75), Vector3(1.1, 0.12, 0.12), Color(0.85, 0.9, 1.0))
 	_add_sphere(rider, Vector3(0, 1.25, -0.15), 0.48, Color(0.02, 0.12, 0.22))
