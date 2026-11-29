@@ -41,12 +41,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.viewinterop.AndroidView
-import android.view.View
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import android.webkit.WebChromeClient
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -1533,29 +1527,8 @@ private fun startStation() {
  val selectedLanguageName = supportedLanguages.firstOrNull { it.second == selectedLanguage }?.first ?: "Македонски"
  var darkMode by remember { mutableStateOf(settings.getBoolean("dark_mode",true)) }
  var soundsOn by remember { mutableStateOf(settings.getBoolean("sounds_on",true)) }
- var youtubeQuery by remember { mutableStateOf("") }
- var youtubeSearchUrl by remember { mutableStateOf("") }
- var musicWebView by remember { mutableStateOf<WebView?>(null) }
- var extractorResults by remember { mutableStateOf(emptyList<ExtractedVideo>()) }
- var extractorStatus by remember { mutableStateOf("") }
- var selectedStreamUrl by remember { mutableStateOf("") }
- val youtubePlayerHeight = (LocalConfiguration.current.screenHeightDp.dp * 0.58f).coerceIn(340.dp, 500.dp)
- val youtubeScrollStepPx = (youtubePlayerHeight.value * LocalContext.current.resources.displayMetrics.density * 0.75f).toInt()
  val pageScrollState = rememberScrollState()
  var soundVolume by remember { mutableFloatStateOf(settings.getFloat("sound_volume",0.75f)) }
- BackHandler(enabled = youtubeSearchUrl.isNotBlank()) {
-  val player = musicWebView
-  if (player?.canGoBack() == true) player.goBack() else { youtubeSearchUrl = ""; musicWebView = null }
- }
- BackHandler(enabled = youtubeSearchUrl.isBlank()) { onExit() }
- fun searchYoutubeMusic() {
-  val query=youtubeQuery.trim()
-  if(query.isBlank()) return
-  selectedStreamUrl=""
-  extractorResults=emptyList()
-  extractorStatus=""
-  youtubeSearchUrl="https://m.youtube.com/results?search_query="+java.net.URLEncoder.encode(query,"UTF-8")
- }
  fun play(tone:Int) { playGameSound(context,tone,soundsOn,soundVolume) }
  val pageBg=if(darkMode) Color(0xFF101B3D) else Color(0xFFF3F6FC)
  val panel=if(darkMode) Color(0xFF24365F) else Color.White
@@ -1586,118 +1559,6 @@ private fun startStation() {
   }
  }
  Text(when(selectedLanguage){"fr"->"Jeu de mots";"sq"->"Lojë me fjalë";"en"->"Word game";else->"Игра со зборови"},color=secondaryText)
- Card(colors=CardDefaults.cardColors(containerColor=panel),shape=RoundedCornerShape(14.dp),modifier=Modifier.fillMaxWidth()) {
-  Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
-   Text("▶ YouTube Music",color=mainText,fontWeight=FontWeight.Bold,fontSize=16.sp)
-   Text(when(selectedLanguage){"fr"->"Recherche ta musique préférée";"sq"->"Kërko muzikën tënde të preferuar";"en"->"Search for your favourite music";else->"Пребарај ја омилената музика"},color=secondaryText,fontSize=11.sp)
-   OutlinedTextField(value=youtubeQuery,onValueChange={youtubeQuery=it},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text(when(selectedLanguage){"fr"->"Titre ou artiste";"sq"->"Titulli ose artisti";"en"->"Song or artist";else->"Наслов или изведувач"})},placeholder={Text("Ex. : Sami Yusuf")})
-   Button(onClick={searchYoutubeMusic()},enabled=youtubeQuery.isNotBlank(),modifier=Modifier.fillMaxWidth()) { Text("🔎 "+when(selectedLanguage){"fr"->"Rechercher et écouter";"sq"->"Kërko dhe dëgjo";"en"->"Search and listen";else->"Пребарај и слушај"}) }
-   if(youtubeSearchUrl.isBlank()) {
-    Text(when(selectedLanguage){"fr"->"Recherche et écoute sans quitter le jeu.";"sq"->"Kërko dhe dëgjo pa dalë nga loja.";"en"->"Search and listen without leaving the game.";else->"Пребарувај и слушај без да ја напуштиш играта."},color=secondaryText,fontSize=10.sp)
-   }
-   if(youtubeSearchUrl.isNotBlank()) {
-    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
-     Text(when(selectedLanguage){"fr"->"Lecteur YouTube";"sq"->"YouTube luajtësi";"en"->"YouTube player";else->"YouTube плеер"},color=mainText,fontWeight=FontWeight.SemiBold,fontSize=13.sp)
-     TextButton(onClick={
-      val player=musicWebView
-      if(player?.canGoBack()==true) player.goBack() else { youtubeSearchUrl=""; musicWebView=null }
-     }) { Text(when(selectedLanguage){"fr"->"← Retour";"sq"->"← Mbrapa";"en"->"← Back";else->"← Назад"}) }
-    }
-    Box(Modifier.fillMaxWidth().height(youtubePlayerHeight)) {
-     AndroidView(
-      modifier=Modifier.fillMaxSize(),
-      factory={ ctx ->
-       WebView(ctx).also { player ->
-        player.settings.javaScriptEnabled=true
-        player.settings.domStorageEnabled=true
-        player.settings.mediaPlaybackRequiresUserGesture=true
-        player.settings.javaScriptCanOpenWindowsAutomatically=false
-        player.settings.setSupportMultipleWindows(false)
-        player.settings.useWideViewPort=false
-        player.settings.loadWithOverviewMode=false
-        player.settings.textZoom=100
-        player.settings.userAgentString="Mozilla/5.0 (Linux; Android 11; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
-        player.isVerticalScrollBarEnabled=false
-        player.isHorizontalScrollBarEnabled=false
-        player.webViewClient=object:WebViewClient() {
-         override fun onPageFinished(view:WebView?, url:String?) {
-          super.onPageFinished(view,url)
-          view?.evaluateJavascript("""
-           (function() {
-            /* Restore YouTube's native mobile layout: previous forced widths,
-               negative offsets and hidden navigation rules conflicted with each other. */
-            var vp=document.querySelector('meta[name="viewport"]');
-            if(!vp){vp=document.createElement('meta');vp.name='viewport';document.head.appendChild(vp);}
-            vp.content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no';
-            ['app-youtube-mobile-fix','app-youtube-dark-theme'].forEach(function(id){
-              var el=document.getElementById(id);if(el)el.remove();
-            });
-            document.querySelectorAll('ytm-browse[has-side-navigation],ytm-app[has-side-navigation]').forEach(function(el){
-              el.removeAttribute('has-side-navigation');
-            });
-            document.documentElement.style.removeProperty('color-scheme');
-            /* Keep YouTube's own bottom navigation visible in its mobile layout. */
-            var navCssId='app-youtube-bottom-nav-visible';
-            var navCss=document.getElementById(navCssId);
-            if(!navCss){navCss=document.createElement('style');navCss.id=navCssId;document.head.appendChild(navCss);}
-            navCss.textContent='ytm-pivot-bar-renderer{display:flex!important;visibility:visible!important;opacity:1!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;z-index:2147483000!important;} ytm-pivot-bar-item-renderer{display:flex!important;visibility:visible!important;opacity:1!important;}';
-            window.scrollTo(0,0);
-           })();
-          """.trimIndent(),null)
-          view?.scrollTo(0,0)
-         }
-        }
-        player.webChromeClient=WebChromeClient()
-        musicWebView=player
-        player.loadUrl(youtubeSearchUrl)
-       }
-      },
-      update={ view -> if(view.url!=youtubeSearchUrl) view.loadUrl(youtubeSearchUrl) }
-     )
-     Column(
-      modifier=Modifier.align(Alignment.BottomEnd).padding(end=8.dp,bottom=155.dp),
-      verticalArrangement=Arrangement.spacedBy(6.dp),
-      horizontalAlignment=Alignment.CenterHorizontally
-     ) {
-      FilledTonalButton(
-       onClick={
-        musicWebView?.evaluateJavascript("""
-         (function(){
-          var amount=Math.max(window.innerHeight*0.85,500);
-          window.dispatchEvent(new WheelEvent('wheel',{deltaY:-amount,bubbles:true,cancelable:true}));
-          Array.from(document.querySelectorAll('*')).filter(function(e){var s=getComputedStyle(e);return /(auto|scroll)/.test(s.overflowY)&&e.scrollHeight>e.clientHeight+40;}).forEach(function(e){e.scrollTo({top:0,behavior:'smooth'});});
-          if(document.scrollingElement)document.scrollingElement.scrollTo({top:0,behavior:'smooth'});
-          window.scrollTo({top:0,behavior:'smooth'});
-          document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowUp',code:'ArrowUp',bubbles:true}));
-         })();
-        """.trimIndent(),null)
-       },
-       contentPadding=PaddingValues(horizontal=12.dp,vertical=5.dp),
-       modifier=Modifier.height(38.dp)
-      ) { Text("↑",fontSize=19.sp,fontWeight=FontWeight.Bold) }
-      FilledTonalButton(
-       onClick={
-        musicWebView?.evaluateJavascript("""
-         (function(){
-          var amount=Math.max(window.innerHeight*0.85,500);
-          window.dispatchEvent(new WheelEvent('wheel',{deltaY:amount,bubbles:true,cancelable:true}));
-          var candidates=Array.from(document.querySelectorAll('*')).filter(function(e){var s=getComputedStyle(e);return /(auto|scroll)/.test(s.overflowY)&&e.scrollHeight>e.clientHeight+40;});
-          candidates.sort(function(a,b){return (b.scrollHeight-b.clientHeight)-(a.scrollHeight-a.clientHeight);});
-          candidates.forEach(function(e){e.scrollBy({top:amount,behavior:'smooth'});});
-          if(document.scrollingElement)document.scrollingElement.scrollBy({top:amount,behavior:'smooth'});
-          window.scrollBy({top:amount,behavior:'smooth'});
-          document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',code:'ArrowDown',bubbles:true}));
-         })();
-        """.trimIndent(),null)
-       },
-       contentPadding=PaddingValues(horizontal=12.dp,vertical=5.dp),
-       modifier=Modifier.height(38.dp)
-      ) { Text("↓",fontSize=19.sp,fontWeight=FontWeight.Bold) }
-     }
-    }
-   }
-  }
- }
 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
   OutlinedButton(onClick={showSettings=true;play(ToneGenerator.TONE_PROP_BEEP)},modifier=Modifier.weight(1f)){Text("⚙",fontSize=17.sp)}
   OutlinedButton(onClick={
