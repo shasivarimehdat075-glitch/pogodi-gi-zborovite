@@ -199,6 +199,19 @@ func _add_island(x: float, z: float, scale: float) -> void:
 	island.material_override = mat
 	add_child(island)
 
+	# Scattered shoreline stones and low coastal plants break up the smooth island silhouette.
+	for detail in range(7):
+		var angle := TAU * float(detail) / 7.0 + float(int(absf(x) * 10.0) % 5) * 0.17
+		var rock_x := x + cos(angle) * 10.8 * scale
+		var rock_z := z + sin(angle) * 9.2 * scale
+		var rock := _add_sphere(self, Vector3(rock_x, -0.05 * scale, rock_z), 0.72 * scale, Color(0.42, 0.39, 0.31))
+		rock.scale = Vector3(1.35, 0.55, 0.9) * scale
+	for plant in range(5):
+		var plant_angle := TAU * (float(plant) + 0.35) / 5.0
+		var plant_x := x + cos(plant_angle) * 7.8 * scale
+		var plant_z := z + sin(plant_angle) * 6.5 * scale
+		_add_sphere(self, Vector3(plant_x, 1.05 * scale, plant_z), 0.62 * scale, Color(0.12, 0.29, 0.10))
+
 	# Three palm trees per island, with curved trunks and individual fronds.
 	for p in range(3):
 		var tree_x := x + float(p - 1) * 5.0 * scale
