@@ -303,6 +303,17 @@ func _build_player() -> void:
 	_add_box(rider, Vector3(0.43, 0.34, 0.72), Vector3(0.22, 0.08, 0.92), Color(0.10, 0.13, 0.17))
 	_add_box(rider, Vector3(-0.715, 0.18, 0.0), Vector3(0.045, 0.07, 2.45), Color(0.92, 0.78, 0.28))
 	_add_box(rider, Vector3(0.715, 0.18, 0.0), Vector3(0.045, 0.07, 2.45), Color(0.92, 0.78, 0.28))
+	# Sport graphics, side vents and rear hardware make the watercraft read as a production model.
+	_add_box(rider, Vector3(0, 0.30, -1.82), Vector3(0.32, 0.035, 0.42), Color(1.0, 0.88, 0.68))
+	_add_box(rider, Vector3(-0.34, 0.29, -1.30), Vector3(0.055, 0.045, 0.78), Color(0.98, 0.78, 0.18))
+	_add_box(rider, Vector3(0.34, 0.29, -1.30), Vector3(0.055, 0.045, 0.78), Color(0.98, 0.78, 0.18))
+	for vent in range(3):
+		var vent_z := -0.15 + float(vent) * 0.22
+		_add_box(rider, Vector3(-0.69, 0.22, vent_z), Vector3(0.035, 0.045, 0.12), Color(0.025, 0.04, 0.055))
+		_add_box(rider, Vector3(0.69, 0.22, vent_z), Vector3(0.035, 0.045, 0.12), Color(0.025, 0.04, 0.055))
+	_add_box(rider, Vector3(-0.38, 0.13, 1.45), Vector3(0.18, 0.12, 0.12), Color(0.85, 0.06, 0.035))
+	_add_box(rider, Vector3(0.38, 0.13, 1.45), Vector3(0.18, 0.12, 0.12), Color(0.85, 0.06, 0.035))
+	_add_cylinder(rider, Vector3(0, 0.11, 1.72), 0.18, 0.12, Color(0.16, 0.19, 0.23))
 	_add_box(rider, Vector3(0, 0.48, 0.22), Vector3(0.92, 0.12, 1.45), Color(0.025, 0.035, 0.055))
 	_add_box(rider, Vector3(0, 0.57, 0.18), Vector3(0.72, 0.10, 1.08), Color(0.16, 0.19, 0.24))
 	_add_cylinder(rider, Vector3(0, 0.82, -0.72), 0.065, 0.82, Color(0.72, 0.78, 0.84))
@@ -517,7 +528,7 @@ func _update_camera(delta: float) -> void:
 		camera.global_position += shake_offset
 	camera.look_at(rider.global_position + Vector3(0, 1.0, -12), Vector3.UP)
 	var speed_ratio := clampf(speed / MAX_SPEED, 0.0, 1.0)
-	camera.fov = lerpf(70.0, 82.0, speed_ratio)
+	camera.fov = lerpf(68.0, 84.0, speed_ratio)
 	if is_instance_valid(wake_particles):
 		var boosting := nitro_time > 0.0
 		wake_particles.emitting = speed > 2.0
