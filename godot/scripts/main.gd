@@ -196,26 +196,47 @@ func _build_player() -> void:
 	rider = Node3D.new()
 	rider.position = Vector3(0, 0.3, 8)
 	add_child(rider)
-	# Rounded hull gives the craft a recognizable jet-ski silhouette instead of a block.
+
+	# Hydrodynamic personal-watercraft hull: rounded bow, wider rear deck and dark underside.
 	var hull := MeshInstance3D.new()
 	var hull_mesh := SphereMesh.new()
 	hull_mesh.radius = 1.0
 	hull_mesh.height = 1.0
 	hull.mesh = hull_mesh
-	hull.scale = Vector3(1.0, 0.38, 2.15)
-	hull.position = Vector3(0, 0.25, 0)
+	hull.scale = Vector3(0.88, 0.34, 2.35)
+	hull.position = Vector3(0, 0.18, 0.0)
 	var hull_mat := StandardMaterial3D.new()
-	hull_mat.albedo_color = Color(0.96, 0.12, 0.22)
-	hull_mat.metallic = 0.28
-	hull_mat.roughness = 0.24
+	hull_mat.albedo_color = Color(0.94, 0.035, 0.12)
+	hull_mat.metallic = 0.32
+	hull_mat.roughness = 0.22
 	hull.material_override = hull_mat
 	rider.add_child(hull)
-	_add_box(rider, Vector3(0, 0.62, -0.35), Vector3(1.25, 0.16, 1.45), Color(0.035, 0.055, 0.09))
-	_add_box(rider, Vector3(0, 0.72, -0.35), Vector3(0.82, 0.12, 1.05), Color(0.12, 0.16, 0.22))
-	_add_box(rider, Vector3(0, 1.0, 0.75), Vector3(0.16, 0.65, 0.16), Color(0.85, 0.9, 1.0))
-	_add_box(rider, Vector3(0, 1.38, 0.75), Vector3(1.1, 0.12, 0.12), Color(0.85, 0.9, 1.0))
-	_add_sphere(rider, Vector3(0, 1.25, -0.15), 0.48, Color(0.02, 0.12, 0.22))
-	_add_box(rider, Vector3(0, 0.02, 1.5), Vector3(0.8, 0.08, 0.6), Color(0.0, 0.85, 1.0))
+
+	var bow := MeshInstance3D.new()
+	var bow_mesh := SphereMesh.new()
+	bow_mesh.radius = 0.72
+	bow_mesh.height = 0.65
+	bow.mesh = bow_mesh
+	bow.scale = Vector3(0.72, 0.55, 1.25)
+	bow.position = Vector3(0, 0.23, -1.35)
+	bow.material_override = hull_mat
+	rider.add_child(bow)
+
+	_add_box(rider, Vector3(0, 0.48, 0.12), Vector3(1.05, 0.12, 1.55), Color(0.035, 0.055, 0.09))
+	_add_box(rider, Vector3(0, 0.57, 0.18), Vector3(0.78, 0.10, 1.18), Color(0.16, 0.19, 0.24))
+	_add_cylinder(rider, Vector3(0, 0.82, -0.58), 0.075, 0.9, Color(0.75, 0.82, 0.9))
+	_add_box(rider, Vector3(0, 1.25, -0.58), Vector3(1.05, 0.10, 0.12), Color(0.08, 0.09, 0.12))
+
+	# Seated rider with visible life jacket, arms and helmet.
+	_add_sphere(rider, Vector3(0, 1.02, 0.05), 0.48, Color(0.06, 0.18, 0.32))
+	_add_sphere(rider, Vector3(0, 1.47, -0.18), 0.34, Color(0.96, 0.62, 0.28))
+	_add_sphere(rider, Vector3(0, 1.62, -0.18), 0.39, Color(0.025, 0.10, 0.25))
+	_add_sphere(rider, Vector3(0, 1.68, -0.25), 0.12, Color(0.22, 0.72, 0.95))
+	var left_arm := _add_cylinder(rider, Vector3(-0.38, 1.15, -0.35), 0.11, 0.72, Color(0.96, 0.62, 0.28))
+	left_arm.rotation_degrees.z = -48
+	var right_arm := _add_cylinder(rider, Vector3(0.38, 1.15, -0.35), 0.11, 0.72, Color(0.96, 0.62, 0.28))
+	right_arm.rotation_degrees.z = 48
+
 	var wake := GPUParticles3D.new()
 	wake.name = "WaterWake"
 	wake_particles = wake
