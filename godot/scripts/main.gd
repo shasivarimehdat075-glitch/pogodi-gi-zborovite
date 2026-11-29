@@ -28,6 +28,7 @@ var obstacle_data: Array[Dictionary] = []
 var buoy_nodes: Array[Node3D] = []
 var buoy_beacons: Array[MeshInstance3D] = []
 var gate_lights: Array[MeshInstance3D] = []
+var coastal_plants: Array[MeshInstance3D] = []
 var nitro_data: Array[Dictionary] = []
 var nitro_nodes: Array[Node3D] = []
 var nitro_time := 0.0
@@ -210,7 +211,9 @@ func _add_island(x: float, z: float, scale: float) -> void:
 		var plant_angle := TAU * (float(plant) + 0.35) / 5.0
 		var plant_x := x + cos(plant_angle) * 7.8 * scale
 		var plant_z := z + sin(plant_angle) * 6.5 * scale
-		_add_sphere(self, Vector3(plant_x, 1.05 * scale, plant_z), 0.62 * scale, Color(0.12, 0.29, 0.10))
+		var coastal_plant := _add_sphere(self, Vector3(plant_x, 1.05 * scale, plant_z), 0.62 * scale, Color(0.12, 0.29, 0.10))
+		coastal_plant.scale = Vector3(1.0, 0.72, 1.35) * scale
+		coastal_plants.append(coastal_plant
 
 	# Three palm trees per island, with curved trunks and individual fronds.
 	for p in range(3):
@@ -576,6 +579,11 @@ func _update_buoys() -> void:
 		var gate_light := gate_lights[i]
 		var gate_pulse := 0.88 + (sin(wave_time * 3.2 + float(i) * 0.55) + 1.0) * 0.16
 		gate_light.scale = Vector3.ONE * gate_pulse
+	for i in range(coastal_plants.size()):
+		var plant := coastal_plants[i]
+		var sway_phase := wave_time * 1.15 + float(i) * 0.73
+		plant.rotation.z = sin(sway_phase) * 0.075
+		plant.rotation.x = cos(sway_phase * 0.8) * 0.035
 	for i in range(nitro_nodes.size()):
 		var pickup := nitro_nodes[i]
 		var phase := wave_time * 2.4 + float(i) * 1.7
