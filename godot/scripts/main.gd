@@ -131,7 +131,8 @@ func _add_island(x: float, z: float, scale: float) -> void:
 func _add_race_gates() -> void:
 	for i in range(GATE_COUNT):
 		var gate := Node3D.new()
-		gate.position = Vector3(0, 0, -24.0 - float(i) * GATE_SPACING)
+		var gate_x := sin(float(i) * 0.85) * 5.5
+		gate.position = Vector3(gate_x, 0, -24.0 - float(i) * GATE_SPACING)
 		add_child(gate)
 		_add_cylinder(gate, Vector3(-12, 2.4, 0), 0.45, 4.8, Color(1.0, 0.25, 0.16))
 		_add_cylinder(gate, Vector3(12, 2.4, 0), 0.45, 4.8, Color(1.0, 0.25, 0.16))
@@ -221,7 +222,7 @@ func _update_player(delta: float) -> void:
 	else:
 		speed = move_toward(speed, 0.0, DRAG * delta)
 
-	rider.position.x = clampf(rider.position.x + steer * speed * 0.055 * delta, -25.0, 25.0)
+	rider.position.x = clampf(rider.position.x + steer * speed * 0.075 * delta, -25.0, 25.0)
 	rider.position.z -= speed * delta * 0.52
 	rider.position.y = 0.3 + sin(race_time * 8.0) * 0.045 * clampf(speed / MAX_SPEED, 0.0, 1.0)
 	rider.rotation.z = lerpf(rider.rotation.z, -steer * 0.22, delta * 4.0)
@@ -239,7 +240,7 @@ func _update_player(delta: float) -> void:
 	for gate in gate_nodes:
 		if gate.visible and rider.position.z < gate.position.z:
 			gate.visible = false
-			if absf(rider.position.x) <= 10.5:
+			if absf(rider.position.x - gate.position.x) <= 10.5:
 				gates_passed += 1
 			else:
 				gates_missed += 1
